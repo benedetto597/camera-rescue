@@ -87,7 +87,7 @@ Create the Upload Keystore outside the repository directory using JDK 17 `keytoo
 
 ```powershell
 keytool -genkeypair -v `
-  -keystore C:\secure-keys\rescue-cam-upload.jks `
+  -keystore <OUTSIDE_REPO_PATH>\rescue-cam-upload.jks `
   -storetype PKCS12 `
   -keyalg RSA -keysize 2048 -validity 10000 `
   -alias rescue-cam-upload
@@ -140,16 +140,24 @@ Confirm `aapt2 dump badging` prints:
 - `application-label:'Rescue Cam: Sensor Recovery'`
 - Zero occurrences of `android.permission.INTERNET` or `BIND_ACCESSIBILITY_SERVICE`.
 
+### Verified Release Signing & AAB Status (`v2.1.0`)
+- **External Upload Keystore**: Created outside the repository with alias `rescue-cam-upload` (public certificate SHA-256 fingerprint: `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`). No passwords, keystore contents, or private host paths are stored in Git.
+- **GitHub Actions Secrets**: All 4 required secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) are configured and verified.
+- **Signed AAB Workflow (`v2.1.0`)**: `.github/workflows/build-play-aab.yml` passed (run `46216223703`, `$0`-cost `workflow_dispatch` trigger, Node.js 24 action runtimes). Artifact `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was downloaded outside the repository and verified locally with `jarsigner -verify` (`jar verified.`) and `keytool -printcert`.
+
 ---
 
 ## 6. Pre-Submission Technical Checklist
 
-- [ ] **GitHub Pages Privacy Policy**: Enable GitHub Pages serving `/docs` on `main` and verify `https://benedetto597.github.io/camera-rescue/privacy-policy.html` loads cleanly over HTTPS (HTTP 200).
-- [ ] **Pure-Java Compliance & Unit Suites**: Run `powershell -ExecutionPolicy Bypass -File .\scripts\test-local.ps1` and verify all 11 suites pass (`PlayStoreCompliancePolicyTest` `11/11`).
-- [ ] **Signed Release AAB Verified**: Generate `app/build/outputs/bundle/release/app-release.aab` via `scripts/build-aab-local.ps1` or `.github/workflows/build-play-aab.yml` and confirm `jarsigner -verify` outputs `jar verified.`.
-- [ ] **R8 Mapping Symbolication**: Upload `app/build/outputs/mapping/release/mapping.txt` alongside the `.aab` in Play Console (or attach from the workflow artifact).
+- [x] **GitHub Pages Privacy Policy**: GitHub Pages enabled on `main` (`/docs`) serving `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`).
+- [x] **Pure-Java Compliance & Unit Suites**: `scripts/test-local.ps1` passes all 11 suites (`92/92 PASS`, including `PlayStoreCompliancePolicyTest` `11/11`).
+- [x] **Upload Keystore, 4 GitHub Secrets & Node 24 `$0`-Cost CI Workflows**: External Upload Keystore (`rescue-cam-upload`, SHA-256 `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`), 4 GitHub Secrets verified, and `.github/workflows/release-apk.yml` (`v*`) + `.github/workflows/build-play-aab.yml` (`workflow_dispatch`) updated to Node.js 24 actions.
+- [x] **Signed Release AAB Verified (`v2.1.0`)**: `.github/workflows/build-play-aab.yml` succeeded (run `46216223703`) and `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was verified locally with `jarsigner -verify` (`jar verified.`) + `keytool -printcert`.
+- [x] **Play Store Listing Kit & Graphic Assets**: `docs/play-store-listing-kit.md`, `docs/play-store-assets/icon-512x512.png`, and `docs/play-store-assets/feature-graphic-1024x500.png` generated and validated (`scripts/generate-play-assets.py --validate-only`).
+- [ ] **Phone Screenshots**: Capture at least 2 real device screenshots (optionally framed via `scripts/generate-play-assets.py --screenshots <dir> --frame-screenshots`).
+- [ ] **R8 Mapping Symbolication**: Upload `mapping.txt` alongside `app-release.aab` in Play Console (from the `rescue-cam-play-aab` artifact).
 - [ ] **Play Console App Content Declarations**:
   - Privacy Policy URL set to `https://benedetto597.github.io/camera-rescue/privacy-policy.html`.
   - Data Safety set to **No data collected** / **No data shared**.
-  - App Access declared as fully functional without login credentials.
-- [ ] **Closed Testing Track Readiness**: Upload the signed `.aab` to the Play Console **Closed testing** track, review the Pre-launch Report across Android 11–16 devices, and confirm no policy warnings for Accessibility API, storage permissions, or API 36 edge-to-edge layout.
+  - App Access declared as fully functional without login credentials (using copy/matrix from `docs/play-store-listing-kit.md`).
+- [ ] **Closed Testing Track Readiness**: Upload the signed `.aab` (`v2.1.0`) to the Play Console **Closed testing** track, review the Pre-launch Report across Android 11–16 devices, confirm zero policy warnings, and start the 14-day continuous testing window.

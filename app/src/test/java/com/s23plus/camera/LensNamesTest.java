@@ -14,8 +14,9 @@ public final class LensNamesTest {
         testRearZeroWithoutStandaloneMainAndOnS9Profile();
         testRearUnknownPositions();
         testFrontSingleAndMultiple();
+        testPhoneWithoutSamsungCamera();
         testNullTolerance();
-        System.out.println("PASS: Todas las pruebas unitarias de LensNamesTest finalizaron con exito (5/5).");
+        System.out.println("PASS: Todas las pruebas unitarias de LensNamesTest finalizaron con exito (6/6).");
     }
 
     private static DiscoveredSensor sensor(String id, int facing, SensorHealth health) {
@@ -37,6 +38,19 @@ public final class LensNamesTest {
         assertEquals("Gran angular", LensNames.nameFor(s2, s23, all), "ID 2 debe ser Gran angular");
         assertEquals("Grupo de lentes", LensNames.nameFor(s0, s23, all),
                 "ID 0 debe ser Grupo de lentes cuando la principal independiente esta en all");
+    }
+
+    private static void testPhoneWithoutSamsungCamera() {
+        SamsungModelDatabase.ModelProfile generic = SamsungModelDatabase.lookup("Pixel 9");
+        List<DiscoveredSensor> scanned = Arrays.asList(
+                sensor("0", 0, SensorHealth.HEALTHY),
+                sensor("1", 1, SensorHealth.HEALTHY),
+                sensor(generic.rearMainStandaloneId, 0, SensorHealth.HAL_PRIVATE));
+        List<DiscoveredSensor> usable = HomeState.filterUsableSensors(scanned, false);
+
+        assertEquals("2", String.valueOf(usable.size()), "Sin camara de Samsung se omiten las lentes que solo ella abre");
+        assertEquals("Principal", LensNames.nameFor(usable.get(0), generic, usable), "La trasera publica es la Principal");
+        assertEquals("3", String.valueOf(HomeState.filterUsableSensors(scanned, true).size()), "Con ella se conservan todas");
     }
 
     private static void testRearZeroWithoutStandaloneMainAndOnS9Profile() {

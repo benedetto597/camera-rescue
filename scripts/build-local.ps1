@@ -158,7 +158,7 @@ $RequiredTokens = @(
     "versionCode='8'",
     "versionName='2.2.0'",
     "targetSdkVersion:'36'",
-    "application-label:'Rescue Cam: Sensor Recovery'"
+    "application-label:'Rescue Cam'"
 )
 foreach ($Token in $RequiredTokens) {
     if (-not $BadgingOutput.Contains($Token)) {

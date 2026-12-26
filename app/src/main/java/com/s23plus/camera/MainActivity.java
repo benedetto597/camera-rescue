@@ -949,7 +949,9 @@ public final class MainActivity extends Activity implements UniversalCameraContr
                 }
 
                 List<DiscoveredSensor> previous = lastScannedSensors;
-                lastScannedSensors = (results != null) ? new ArrayList<>(results) : new ArrayList<>();
+                lastScannedSensors = (results != null)
+                        ? HomeState.filterUsableSensors(new ArrayList<>(results), samsungCameraInstalled)
+                        : new ArrayList<>();
                 selectedSensorIds = SensorSelectionState.selectionAfterScan(
                         RescuePreferences.loadSelectedSensorIds(MainActivity.this),
                         previous,
@@ -1009,7 +1011,8 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         try {
             DiagnosticProfileCodec.DiagnosticProfile decoded = DiagnosticProfileCodec.decode(savedJson);
             if (decoded.discoveredSensors != null && !decoded.discoveredSensors.isEmpty()) {
-                lastScannedSensors = new ArrayList<>(decoded.discoveredSensors);
+                lastScannedSensors = HomeState.filterUsableSensors(
+                        new ArrayList<>(decoded.discoveredSensors), samsungCameraInstalled);
                 Set<String> savedSelection = RescuePreferences.loadSelectedSensorIds(this);
                 selectedSensorIds = SensorSelectionState.sanitizeSelection(savedSelection, lastScannedSensors);
                 scanPhase = HomeState.ScanPhase.DONE;
@@ -1238,7 +1241,8 @@ public final class MainActivity extends Activity implements UniversalCameraContr
                     DiagnosticProfileCodec.isCompatibleModel(profile.deviceModel, TechnicalLog.safeDeviceModel());
 
             if (compatibleModel) {
-                lastScannedSensors = new ArrayList<>(profile.discoveredSensors);
+                lastScannedSensors = HomeState.filterUsableSensors(
+                        new ArrayList<>(profile.discoveredSensors), samsungCameraInstalled);
                 if (!lastScannedSensors.isEmpty()) {
                     selectedSensorIds = SensorSelectionState.sanitizeSelection(
                             profile.selectedSensorIds,

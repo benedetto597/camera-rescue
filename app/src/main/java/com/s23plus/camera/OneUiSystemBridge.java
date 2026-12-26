@@ -152,7 +152,7 @@ public final class OneUiSystemBridge {
         }
 
         if (launchModeWithFallback(context, proDescriptor) != null) {
-            return "Modo Pro abierto: toca el ícono ⚙️ arriba a la izquierda → Ajustes para conservar";
+            return "Modo Pro abierto: toca el engranaje arriba a la izquierda → Ajustes para conservar";
         }
 
         return "No se pudo abrir Ajustes de Samsung Camera directamente";

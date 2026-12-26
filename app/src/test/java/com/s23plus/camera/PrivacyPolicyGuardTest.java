@@ -311,8 +311,8 @@ public final class PrivacyPolicyGuardTest {
 
         assertTrue(manifest.contains("android:allowBackup=\"false\""),
                 "AndroidManifest.xml debe declarar android:allowBackup=\"false\"");
-        assertTrue(manifest.contains("Rescue Cam: Sensor Recovery"),
-                "AndroidManifest.xml debe declarar la etiqueta Rescue Cam: Sensor Recovery");
+        assertTrue(manifest.contains("android:label=\"Rescue Cam\""),
+                "AndroidManifest.xml debe declarar la etiqueta corta Rescue Cam");
         assertTrue(manifest.contains("android.permission.CAMERA"),
                 "AndroidManifest.xml debe declarar android.permission.CAMERA");
         assertTrue(manifest.contains("com.s23plus.camera.MainActivity"),

@@ -53,12 +53,12 @@ public final class OneUiAssistantGuideTest {
             assertEquals(2, steps.get(1).stepNumber, "Paso 2 stepNumber");
             assertEquals(OneUiAssistantGuide.StepAction.OPEN_CAMERA_SETTINGS, steps.get(1).action, "Paso 2 action");
             assertEquals(
-                    "Cámara → ⚙️ Ajustes → " + gen.settingsToKeepLabel + " → Modo de cámara (ON)",
+                    "Cámara → Ajustes → " + gen.settingsToKeepLabel + " → Modo de cámara (ON)",
                     steps.get(1).menuPathEs,
                     "Paso 2 menuPathEs para " + gen.name()
             );
             assertEquals(
-                    "Camera → ⚙️ Settings → Settings to keep → Camera mode (ON)",
+                    "Camera → Settings → Settings to keep → Camera mode (ON)",
                     steps.get(1).menuPathEn,
                     "Paso 2 menuPathEn para " + gen.name()
             );

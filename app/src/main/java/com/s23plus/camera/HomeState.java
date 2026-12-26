@@ -436,7 +436,8 @@ public final class HomeState {
         return clean;
     }
 
-    private static List<DiscoveredSensor> filterUsableSensors(
+    /** Sin la cámara de Samsung, las lentes que solo ella puede abrir no existen para la persona. */
+    static List<DiscoveredSensor> filterUsableSensors(
             List<DiscoveredSensor> sensors,
             boolean samsungCameraInstalled
     ) {

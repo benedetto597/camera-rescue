@@ -5,6 +5,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -148,6 +149,8 @@ public final class SettingsScreen extends FrameLayout {
     private boolean bindingModel = false;
 
     // SIDE_BUTTON refs
+    private View sideButtonRow;
+    private View sideButtonDivider;
     private TextView sideNoSamsungView;
     private LinearLayout sideActiveContainer;
     private TextView sideProgressView;
@@ -237,6 +240,9 @@ public final class SettingsScreen extends FrameLayout {
         if (model == null) {
             return;
         }
+        int rowVisibility = model.samsungCameraInstalled ? VISIBLE : GONE;
+        sideButtonRow.setVisibility(rowVisibility);
+        sideButtonDivider.setVisibility(rowVisibility);
         renderPage(currentPage, model);
     }
 
@@ -286,7 +292,7 @@ public final class SettingsScreen extends FrameLayout {
                 UiKit.dp(context, 16),
                 UiKit.dp(context, 20),
                 UiKit.dp(context, 24));
-        UiKit.applyInsets(content, true, false);
+        UiKit.applyInsets(scroll, true, false);
 
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -344,14 +350,16 @@ public final class SettingsScreen extends FrameLayout {
         // Grupo 1: Abrir más rápido
         content.addView(UiKit.sectionTitle(context, "Abrir más rápido"));
         LinearLayout quickGroup = UiKit.group(context);
-        quickGroup.addView(UiKit.row(
+        sideButtonRow = UiKit.row(
                 context,
                 R.drawable.ic_ui_side_button,
                 UiKit.Tone.BLUE,
                 "Botón lateral",
                 "Te guiamos paso a paso",
-                v -> open(Page.SIDE_BUTTON)));
-        quickGroup.addView(UiKit.divider(context));
+                v -> open(Page.SIDE_BUTTON));
+        quickGroup.addView(sideButtonRow);
+        sideButtonDivider = UiKit.divider(context);
+        quickGroup.addView(sideButtonDivider);
         quickGroup.addView(UiKit.row(
                 context,
                 R.drawable.ic_ui_shortcut,
@@ -494,7 +502,7 @@ public final class SettingsScreen extends FrameLayout {
         OneUiAssistantGuide.ProgressSummary progress =
                 OneUiAssistantGuide.computeProgress(model.steps, model.completedStepIds);
         String progressText = progress.completedCount + " de " + progress.totalCount + " pasos listos";
-        if (!progressText.contentEquals(sideProgressView.getText())) {
+        if (!TextUtils.equals(progressText, sideProgressView.getText())) {
             sideProgressView.setText(progressText);
         }
         sideProgressView.setTextColor(
@@ -730,6 +738,7 @@ public final class SettingsScreen extends FrameLayout {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginStart(UiKit.dp(ctx, 12));
 
             final int index = i;
             final String action = option.action;
@@ -919,7 +928,7 @@ public final class SettingsScreen extends FrameLayout {
         }
 
         String technicalText = buildTechnicalDetails(model);
-        if (!technicalText.contentEquals(technicalBodyView.getText())) {
+        if (!TextUtils.equals(technicalText, technicalBodyView.getText())) {
             technicalBodyView.setText(technicalText);
         }
     }
@@ -1089,7 +1098,7 @@ public final class SettingsScreen extends FrameLayout {
         });
         content.addView(saveBtn);
 
-        LinearLayout restoreBtn = UiKit.secondaryButton(context, R.drawable.ic_ui_backup, "Restaurar copia");
+        LinearLayout restoreBtn = UiKit.secondaryButton(context, R.drawable.ic_ui_refresh, "Restaurar copia");
         restoreBtn.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onRestoreBackup();

@@ -37,7 +37,7 @@ public final class SamsungModelDatabaseTest {
         );
         assertEquals("56", sensor.id, "ID de sensor incorrecto");
         assertEquals("12.5 MP", sensor.getResolutionMegaPixels(), "Calculo de MP incorrecto");
-        assertEquals("🟢 Operativo", sensor.health.displayName, "Badge de salud incorrecto");
+        assertEquals("Operativo", sensor.health.displayName, "Badge de salud incorrecto");
         assertTrue(sensor.getFormattedSummary().contains("Trasera Principal 1x"), "Resumen debe contener el nombre");
     }
 

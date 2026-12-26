@@ -195,6 +195,10 @@ public final class CameraScreen extends FrameLayout {
                 UiKit.dp(context, 16),
                 UiKit.dp(context, 16),
                 0);
+        // Degradado para que la hora y los iconos del sistema se lean sobre escenas claras
+        topContainer.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.argb(170, 0, 0, 0), Color.TRANSPARENT}));
         UiKit.applyInsets(topContainer, true, false);
         hudRoot.addView(topContainer, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

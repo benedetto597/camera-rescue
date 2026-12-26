@@ -9,6 +9,7 @@ import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -201,16 +202,16 @@ public final class LensDiagramView extends LinearLayout {
         String statusLabel = status.label;
 
         holder.circle.setStatus(status);
-        if (!name.contentEquals(holder.nameView.getText())) {
+        if (!TextUtils.equals(name, holder.nameView.getText())) {
             holder.nameView.setText(name);
         }
-        if (!statusLabel.contentEquals(holder.statusView.getText())) {
+        if (!TextUtils.equals(statusLabel, holder.statusView.getText())) {
             holder.statusView.setText(statusLabel);
         }
         holder.statusView.setTextColor(statusColor(status));
 
         String description = name.isEmpty() ? statusLabel : (name + ". " + statusLabel);
-        if (!description.contentEquals(holder.root.getContentDescription())) {
+        if (!TextUtils.equals(description, holder.root.getContentDescription())) {
             holder.root.setContentDescription(description);
         }
     }

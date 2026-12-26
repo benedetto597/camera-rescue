@@ -32,7 +32,8 @@ final class WindowEdgeToEdge {
             if (Build.VERSION.SDK_INT < 35) {
                 setTransparentSystemBarsLegacy(window);
             }
-            WindowInsetsController controller = window.getInsetsController();
+            // getInsetsController() falla si la vista raíz aún no existe
+            WindowInsetsController controller = window.getDecorView().getWindowInsetsController();
             if (controller != null) {
                 controller.setSystemBarsAppearance(
                         0,

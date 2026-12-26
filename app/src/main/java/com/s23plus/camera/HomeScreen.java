@@ -2,6 +2,7 @@ package com.s23plus.camera;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -60,7 +61,7 @@ public final class HomeScreen extends ScrollView {
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(0, 0, 0, UiKit.dp(context, 24));
-        UiKit.applyInsets(content, true, false);
+        UiKit.applyInsets(this, true, false);
         addView(content, new LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -156,12 +157,12 @@ public final class HomeScreen extends ScrollView {
         lensDiagram.setLenses(state.lenses);
 
         String safeTitle = (state.title != null) ? state.title : "";
-        if (!safeTitle.contentEquals(titleView.getText())) {
+        if (!TextUtils.equals(safeTitle, titleView.getText())) {
             titleView.setText(safeTitle);
         }
 
         String safeHelp = (state.help != null) ? state.help : "";
-        if (!safeHelp.contentEquals(helpView.getText())) {
+        if (!TextUtils.equals(safeHelp, helpView.getText())) {
             helpView.setText(safeHelp);
         }
         helpView.setVisibility(safeHelp.isEmpty() ? GONE : VISIBLE);

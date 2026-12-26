@@ -61,7 +61,7 @@
 
 ## 4. Próximos Pasos
 
-1. **Página `/apoyar` en producción (`bscode-gifts`):** está lista en la rama `feat/apoyar`; hay que desplegarla antes de unir esta rama, porque `docs/support.html` lleva a ella.
+1. **Página `/apoyar` en producción (`bscode-gifts`):** desplegada y comprobada el 2026-12-26 desde la rama `feat/apoyar`. Falta unir esa rama a su `main`: un despliegue posterior desde `main` quitaría la página y `docs/support.html` lleva a ella.
 2. **Lentes sin probar en otros Samsung (decisión de Edgar):** en modelos distintos del S23+ la app muestra Principal y Zoom (IDs 56 y 52) como «Funciona» sin haberlas probado, porque solo la cámara de Samsung puede abrirlas.
 3. **Candidata en Galaxy S23+ (Tarea 7):** confirmar con Edgar dos copias de seguridad de la clave de firma, retirar `dist/camera-rescue-v2.1.0.apk` con su permiso, unir el PR con `ci.yml` en verde, lanzar `release-apk.yml` a mano (`workflow_dispatch`), verificar con `scripts/verify-apk.sh` y probar la APK candidata en el S23+ (`SM-S916U1`).
 4. **Etiqueta `v2.2.0` (solo con permiso de Edgar):** crear y subir únicamente la etiqueta `v2.2.0` (nunca `git push --tags`), verificar el Release con `scripts/verify-apk.sh` y comprobar la actualización encima de la candidata sin desinstalar.

@@ -1,8 +1,8 @@
 # Rescue Cam abierta, por APK y con donativos — diseño
 
 - **Fecha:** 2026-12-25
-- **Estado:** pendiente de aprobación de Edgar
-- **Empieza cuando:** la rama `fix/auditoria` esté unida a `main`. Este documento no cambia código.
+- **Estado:** aprobado por Edgar el 2026-12-26
+- **Punto de partida:** `main` en `8b9f84d`, con la auditoría unida y `v2.2.0` preparada en el código, sin etiqueta ni Release.
 
 ## 1. Intención
 

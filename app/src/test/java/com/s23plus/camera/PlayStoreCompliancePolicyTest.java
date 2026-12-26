@@ -350,6 +350,14 @@ public final class PlayStoreCompliancePolicyTest {
                 "docs/privacy-policy.html debe declarar 100% offline");
         assertTrue(privacyPolicy.contains("No data collected"),
                 "docs/privacy-policy.html debe declarar No data collected");
+
+        String release = readUtf8(repoRoot.resolve(".github/workflows/release-apk.yml"));
+        assertFalse(release.contains("genkeypair"), "La publicación no debe crear claves temporales");
+        assertFalse(release.contains("dist/*.apk"), "El Release no debe subir todo dist/");
+        assertTrue(release.contains("scripts/require-signing-env.sh"), "Debe exigir los secretos de firma");
+        assertTrue(release.contains("scripts/verify-apk.sh"), "Debe verificar la APK firmada");
+        String cert = readUtf8(repoRoot.resolve("app/signing-certificate.sha256")).trim();
+        assertTrue(cert.matches("[0-9a-f]{64}"), "La huella debe ser SHA-256 en minúsculas");
     }
 
     private static void testMinSdkConsistencyAcrossBuildFiles() {
@@ -358,11 +366,9 @@ public final class PlayStoreCompliancePolicyTest {
 
         Path gradlePath = repoRoot.resolve("app/build.gradle.kts");
         Path buildLocalPath = repoRoot.resolve("scripts/build-local.ps1");
-        Path releaseWorkflowPath = repoRoot.resolve(".github/workflows/release-apk.yml");
 
         assertTrue(Files.exists(gradlePath), "Debe existir app/build.gradle.kts");
         assertTrue(Files.exists(buildLocalPath), "Debe existir scripts/build-local.ps1");
-        assertTrue(Files.exists(releaseWorkflowPath), "Debe existir .github/workflows/release-apk.yml");
 
         int expectedMinSdk = PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK;
 
@@ -378,14 +384,6 @@ public final class PlayStoreCompliancePolicyTest {
                 "--min-sdk-version en scripts/build-local.ps1 debe coincidir con MIN_SUPPORTED_SDK");
         assertEquals(expectedMinSdk, localD8MinApi,
                 "--min-api en scripts/build-local.ps1 debe coincidir con MIN_SUPPORTED_SDK");
-
-        String releaseWorkflow = readUtf8(releaseWorkflowPath);
-        int ciAaptMinSdk = extractSingleInt(releaseWorkflow, "--min-sdk-version\\s+(\\d+)", "--min-sdk-version en .github/workflows/release-apk.yml");
-        int ciD8MinApi = extractSingleInt(releaseWorkflow, "--min-api\\s+(\\d+)", "--min-api en .github/workflows/release-apk.yml");
-        assertEquals(expectedMinSdk, ciAaptMinSdk,
-                "--min-sdk-version en .github/workflows/release-apk.yml debe coincidir con MIN_SUPPORTED_SDK");
-        assertEquals(expectedMinSdk, ciD8MinApi,
-                "--min-api en .github/workflows/release-apk.yml debe coincidir con MIN_SUPPORTED_SDK");
     }
 
     private static void testVersionConsistencyAcrossBuildFiles() {
@@ -394,11 +392,9 @@ public final class PlayStoreCompliancePolicyTest {
 
         Path gradlePath = repoRoot.resolve("app/build.gradle.kts");
         Path buildLocalPath = repoRoot.resolve("scripts/build-local.ps1");
-        Path releaseWorkflowPath = repoRoot.resolve(".github/workflows/release-apk.yml");
 
         assertTrue(Files.exists(gradlePath), "Debe existir app/build.gradle.kts");
         assertTrue(Files.exists(buildLocalPath), "Debe existir scripts/build-local.ps1");
-        assertTrue(Files.exists(releaseWorkflowPath), "Debe existir .github/workflows/release-apk.yml");
 
         int expectedVersionCode = CameraConfig.APP_VERSION_CODE;
         String expectedVersionName = CameraConfig.APP_VERSION;
@@ -442,24 +438,6 @@ public final class PlayStoreCompliancePolicyTest {
                 "mensaje versionCode en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION_CODE");
         assertEquals(expectedVersionName, localLogVersionName,
                 "mensaje versionName en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION");
-
-        String releaseWorkflow = readUtf8(releaseWorkflowPath);
-        int ciAaptVersionCode = extractSingleInt(releaseWorkflow, "--version-code\\s+(\\d+)",
-                "--version-code en .github/workflows/release-apk.yml");
-        String ciAaptVersionName = extractSingleString(releaseWorkflow, "--version-name\\s+\"([^\"]+)\"",
-                "--version-name en .github/workflows/release-apk.yml");
-        int ciBadgingVersionCode = extractSingleInt(releaseWorkflow, "versionCode='(\\d+)'",
-                "badging versionCode en .github/workflows/release-apk.yml");
-        String ciBadgingVersionName = extractSingleString(releaseWorkflow, "versionName='([^']+)'",
-                "badging versionName en .github/workflows/release-apk.yml");
-        assertEquals(expectedVersionCode, ciAaptVersionCode,
-                "--version-code en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION_CODE");
-        assertEquals(expectedVersionName, ciAaptVersionName,
-                "--version-name en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION");
-        assertEquals(expectedVersionCode, ciBadgingVersionCode,
-                "badging versionCode en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION_CODE");
-        assertEquals(expectedVersionName, ciBadgingVersionName,
-                "badging versionName en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION");
     }
 
     private static int extractSingleInt(String content, String regex, String label) {

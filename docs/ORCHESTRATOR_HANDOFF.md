@@ -5,8 +5,8 @@
 ## 1. Estado Actual Verificado
 
 - **Orientación del proyecto:** Rescue Cam ya no se publicará en Google Play (nunca llegó a estar disponible ahí) y pasa a ser una app gratuita de código abierto distribuida como APK en GitHub Releases (actualizable con Obtainium), sin tiendas de pago. F-Droid se solicitará desde `2027-05-12` y el soporte español/inglés llegará en `v2.3.0`.
-- **Última versión publicada:** `v2.2.0` (2026-12-26, commit `81756b5`; `versionCode = 8`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `minSdk = 29` / Android 10+, `targetSdk = 36`, `compileSdk = 36`). Es la primera con la clave permanente.
-- **`v2.2.1` preparada en la rama `fix/revision-de-lentes`, sin unir ni publicar:** la prueba en el S23+ real mostró que la `v2.2.0` daba por buena la gran angular dañada (abría, pero no entregaba imagen) y que «Cambiar» se atascaba en ella. Ahora `LensProbe` exige una imagen y `SensorSelectionState.nextLensId` salta las lentes que fallan. Comprobado en el S23+ con una copia de prueba: 2 de 3 lentes, cambio entre las dos frontales, foto con ambas y descarte de la revisión guardada por la `2.2.0`.
+- **Última versión publicada:** `v2.2.1` (2026-12-26, commit `ed263a8`, PR 2; `versionCode = 9`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `minSdk = 29` / Android 10+, `targetSdk = 36`, `compileSdk = 36`). La `v2.2.0` (`versionCode = 8`, commit `81756b5`) fue la primera con la clave permanente.
+- **Qué corrige la `v2.2.1`:** la prueba en el S23+ real mostró que la `v2.2.0` daba por buena la gran angular dañada (abría, pero no entregaba imagen) y que «Cambiar» se atascaba en ella. Ahora `LensProbe` exige una imagen y `SensorSelectionState.nextLensId` salta las lentes que fallan. Comprobado en el S23+ con una copia de prueba (foto y revisión guardada) y con la APK publicada, instalada sobre la `2.2.0` (2 de 3 lentes y cambio entre las dos frontales): foto con ambas frontales y descarte de la revisión guardada por la `2.2.0`.
 - **Anterior:** `v2.1.0` (`versionCode = 7`, Android 11+), firmada con una clave temporal que ya no existe. Quien la tenga debe exportar su perfil, desinstalarla e instalar la `v2.2.0` una sola vez.
 - **Título público:** `Rescue Cam: Sensor Recovery` (nombre corto `Rescue Cam`).
 - **Tareas 1, 2, 3, 4, 4A, 4B y 6 del plan `v2.2.0` unidas en `main` (PR 1):**
@@ -64,7 +64,7 @@
 
 1. **Página `/apoyar` (`bscode-gifts`): hecha.** En producción y en su `main` desde el 2026-12-26; `docs/support.html` lleva a ella.
 2. **Lentes sin probar en otros Samsung (decisión de Edgar):** en modelos distintos del S23+ la app muestra Principal y Zoom (IDs 56 y 52) como «Funciona» sin haberlas probado, porque solo la cámara de Samsung puede abrirlas.
-3. **Clave de firma:** Edgar debe confirmar que tiene dos copias en lugares distintos; la `v2.2.0` se publicó sin esa confirmación por escrito.
-4. **Release `v2.2.0`: hecho.** APK descargada del Release y verificada con `scripts/verify-apk.sh`; la misma compilación se probó en un emulador Android 17. Próximas etiquetas: subir solo la etiqueta concreta, nunca `git push --tags`.
+3. **Clave de firma:** Edgar debe confirmar que tiene dos copias en lugares distintos; la `v2.2.0` y la `v2.2.1` se publicaron sin esa confirmación por escrito.
+4. **Releases `v2.2.0` y `v2.2.1`: hechos.** Cada APK se descargó del Release y se verificó con `scripts/verify-apk.sh`. Próximas etiquetas: subir solo la etiqueta concreta, nunca `git push --tags`.
 5. **Sitio del proyecto (Tarea 5):** ampliar `docs/index.html` en una rama aparte (`feat/sitio-2.2.0`) y añadir el aviso de migración en la nota de `v2.1.0`.
 6. **Colaboración y siguientes versiones (Tareas 8, 9 y `v2.3.0`):** añadir `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, plantillas de issues, `.github/FUNDING.yml` y reporte de compatibilidad desde la app; después planificar `v2.3.0` (español e inglés y ficha para F-Droid desde `2027-05-12`).

@@ -26,7 +26,7 @@ flowchart TD
 
     v210["v2.1.0 (Completado — Histórico)<br/>• Branding libre de marcas registradas (Rescue Cam: Sensor Recovery)<br/>• Arquitectura Cero-Accesibilidad + targetSdk = 36 + Edge-to-Edge<br/>• Política de Privacidad estática y guardia de permisos offline"]
 
-    v220["v2.2.0 (Preparada — Código abierto y distribución por APK)<br/>• Soporte Android 10+ (minSdk = 29) y CI en cada cambio<br/>• Firma única permanente verificada (verify-apk.sh) y distribución por GitHub Releases<br/>• PrivacyPolicyGuard (sin regla de 30 caracteres) y página de apoyo voluntario"]
+    v220["v2.2.0 (Preparada — Código abierto y distribución por APK)<br/>• Soporte Android 10+ (minSdk = 29) y CI en cada cambio<br/>• Firma única permanente verificada (verify-apk.sh) y distribución por GitHub Releases<br/>• PrivacyPolicyGuard (sin regla de 30 caracteres) y página de apoyo voluntario<br/>• Interfaz nueva (Inicio, Cámara, Ajustes) y revisión de lentes corregida"]
 
     v230["v2.3.0 (Planificada — Idiomas y F-Droid)<br/>• Interfaz bilingüe español e inglés<br/>• Ficha fastlane completa y envío a F-Droid desde 2027-05-12"]
 

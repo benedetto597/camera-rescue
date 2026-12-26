@@ -8,12 +8,14 @@
 - **Última versión publicada:** `v2.1.0` (`versionCode = 7`, `minSdk = 30` / Android 11+). La APK publicada en GitHub Releases se firmó con una clave temporal (`[CI-EPHEMERAL-SIGN]`) que ya no existe; por eso, quien tenga `v2.1.0` deberá exportar su perfil, desinstalar e instalar `v2.2.0` una sola vez.
 - **Versión en preparación (sin etiquetar ni publicar):** `v2.2.0` (`versionCode = 8`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `minSdk = 29` / Android 10+, `targetSdk = 36`, `compileSdk = 36`).
 - **Título público:** `Rescue Cam: Sensor Recovery` (nombre corto `Rescue Cam`).
-- **Tareas 1, 2, 3, 4 y 6 del plan `v2.2.0` aplicadas en la rama `feat/open-source-2.2.0`:**
+- **Tareas 1, 2, 3, 4, 4A, 4B y 6 del plan `v2.2.0` aplicadas en la rama `feat/open-source-2.2.0`:**
   - `scripts/test.sh` y `scripts/test-local.ps1` descubren automáticamente las fuentes Java puras y ejecutan todas las suites unitarias (`PrivacyPolicyGuardTest` incluida).
   - `.github/workflows/ci.yml` ejecuta pruebas unitarias, `gradle lintRelease` y `assembleDebug` en `pull_request`, `push` a `main` y `workflow_dispatch`.
   - `.github/workflows/release-apk.yml` compila con Gradle 8.11.1, exige los 4 secretos de firma mediante `scripts/require-signing-env.sh`, elimina claves temporales, verifica la APK con `scripts/verify-apk.sh` contra `app/signing-certificate.sha256` y exige `docs/releases/v<versión>.md` para publicar con etiqueta `v*`.
   - Retiro de Google Play completado: eliminados los flujos, scripts, guías de tienda y el bloque `bundle` de Gradle; `PlayStoreCompliancePolicy` renombrado a `PrivacyPolicyGuard` (sin regla de 30 caracteres); icono y gráfico movidos a `fastlane/metadata/android/en-US/images/` (`icon.png` y `featureGraphic.png`).
-  - Apoyo al proyecto: `ProjectLinks`, `ExternalLinkOpener`, `docs/support.html` (redirige a `/apoyar`) y texto en `docs/privacy-policy.html`. Falta la fila visible en la app (Tarea 4B).
+  - Apoyo al proyecto: `ProjectLinks`, `ExternalLinkOpener`, `docs/support.html` (redirige a `/apoyar`) y texto en `docs/privacy-policy.html`. La fila está en Ajustes → El proyecto.
+  - Interfaz nueva (Tareas 4A y 4B): Inicio, Cámara y Ajustes sobre `MainActivity`, probadas en un emulador Android 17 a 360 y 411 dp, con letra al 100 %, 130 % y 200 % y en horizontal. La cámara de Samsung se simuló con una app falsa: los modos Pro y QR reales solo se comprueban en el S23+.
+  - Corregido un fallo presente en la `v2.1.0` publicada: `SensorScanner` esperaba en el mismo hilo que debía recibir la respuesta y daba por dañada toda cámara pública. Las copias anteriores a la `2.2.0` no restauran su revisión.
   - Notas de lanzamiento creadas en [`docs/releases/v2.2.0.md`](releases/v2.2.0.md) y documentación actualizada (`README.md`, `SECURITY.md`, `docs/ROADMAP.md`, `docs/architecture.md`).
 - **Firma permanente y secretos CI:** huella pública SHA-256 en [`app/signing-certificate.sha256`](../app/signing-certificate.sha256) (`F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`) y 4 GitHub Secrets configurados (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Cero contraseñas, contenido de keystore ni rutas privadas en Git.
 - **GitHub Pages:** habilitado en `main` (`/docs`), sirviendo `docs/index.html` (`https://benedetto597.github.io/camera-rescue/`) y `docs/privacy-policy.html` (`https://benedetto597.github.io/camera-rescue/privacy-policy.html`).
@@ -60,7 +62,7 @@
 ## 4. Próximos Pasos
 
 1. **Página `/apoyar` en producción (`bscode-gifts`):** está lista en la rama `feat/apoyar`; hay que desplegarla antes de unir esta rama, porque `docs/support.html` lleva a ella.
-2. **Rediseño de la interfaz pendiente de aprobación (Tareas 4A y 4B):** esperar la aprobación de Edgar sobre [`docs/superpowers/specs/2026-12-26-rediseno-interfaz-design.md`](superpowers/specs/2026-12-26-rediseno-interfaz-design.md) antes de implementar `LensNames`, `HomeState` y las pantallas nuevas.
+2. **Lentes sin probar en otros Samsung (decisión de Edgar):** en modelos distintos del S23+ la app muestra Principal y Zoom (IDs 56 y 52) como «Funciona» sin haberlas probado, porque solo la cámara de Samsung puede abrirlas.
 3. **Candidata en Galaxy S23+ (Tarea 7):** confirmar con Edgar dos copias de seguridad de la clave de firma, retirar `dist/camera-rescue-v2.1.0.apk` con su permiso, unir el PR con `ci.yml` en verde, lanzar `release-apk.yml` a mano (`workflow_dispatch`), verificar con `scripts/verify-apk.sh` y probar la APK candidata en el S23+ (`SM-S916U1`).
 4. **Etiqueta `v2.2.0` (solo con permiso de Edgar):** crear y subir únicamente la etiqueta `v2.2.0` (nunca `git push --tags`), verificar el Release con `scripts/verify-apk.sh` y comprobar la actualización encima de la candidata sin desinstalar.
 5. **Sitio del proyecto (Tarea 5):** ampliar `docs/index.html` en una rama aparte (`feat/sitio-2.2.0`) y unirlo justo después de publicar `v2.2.0`, añadiendo aviso de migración en la nota de `v2.1.0`.

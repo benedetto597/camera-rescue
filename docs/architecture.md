@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart TD
-    Launcher["App Shortcuts / Quick Settings Tile"] -->|ACTION_LAUNCH_* / ACTION_OPEN_INTEGRATED_VIEWER / ACTION_QUICK_RECOVERY| MainActivity["MainActivity (io.github.benedetto597.rescuecam · Edge-to-Edge API 36)"]
+    Launcher["App Shortcuts / Quick Settings Tile"] -->|ACTION_LAUNCH_* / ACTION_OPEN_INTEGRATED_VIEWER / ACTION_QUICK_RECOVERY| MainActivity["MainActivity<br/>Inicio · Cámara · Ajustes"]
     User["Usuario en dispositivo Galaxy"] --> MainActivity
 
     MainActivity -->|Diagnóstico Canary| Scanner["SensorScanner + SamsungModelDatabase"]
@@ -50,13 +50,13 @@ flowchart TD
 | [`CameraRecoveryEngine.java`](../app/src/main/java/com/s23plus/camera/CameraRecoveryEngine.java) | Motor puro de detección de retorno rápido/bloqueo HAL (`isSuspectedCrashReturn`, `isCamera2LockupError`, `isCameraErrorMessageLockup`) y planes de recuperación escalonada (`0`..`3`). |
 | [`CameraViewerMath.java`](../app/src/main/java/com/s23plus/camera/CameraViewerMath.java) | Lógica pura de visor `Camera2`: estrategia de zoom (`CONTROL_ZOOM_RATIO` en API 30+ vs `SCALER_CROP_REGION`), compensación EV, modos de flash/linterna, temporizador, cuadrícula, apertura variable mecánica (`LENS_APERTURE` $f/1.5 \leftrightarrow f/2.4$), orientación por facing y selección de resolución de video. |
 | [`VideoRecordingState.java`](../app/src/main/java/com/s23plus/camera/VideoRecordingState.java) | Máquina de estados pura y sincronizada para grabación MP4 (`IDLE` → `PREPARING` → `RECORDING` → `STOPPING` → `IDLE`), decisión de permiso `RECORD_AUDIO` con degradación limpia a video sin audio, formato de contador y duración mínima válida (`600 ms`). |
-| [`DiagnosticProfileCodec.java`](../app/src/main/java/com/s23plus/camera/DiagnosticProfileCodec.java) | Codificador y parser recursivo descendente RFC-8259 en Java puro (sin `org.json`) para exportar/importar perfiles `.json` offline con validación estricta de esquema, límites de tamaño/sensores, claves duplicadas y lista blanca de acciones de Tile/Shortcut. |
+| [`DiagnosticProfileCodec.java`](../app/src/main/java/com/s23plus/camera/DiagnosticProfileCodec.java) | Codificador y parser recursivo descendente RFC-8259 en Java puro (sin `org.json`) para exportar/importar perfiles `.json` offline con validación estricta de esquema, límites de tamaño/sensores, claves duplicadas y lista blanca de acciones de Tile/Shortcut. `hasReliableScan` descarta revisiones anteriores a la `2.2.0`. |
 | [`OneUiSystemBridge.java`](../app/src/main/java/com/s23plus/camera/OneUiSystemBridge.java) | Puente Android SDK para leer `SEM_PLATFORM_INT`, construir/lanzar variantes de `ShootingModeMap` con respaldo automático y abrir Ajustes de Cámara, Tecla Lateral o App Info. |
 | [`SensorHealth.java`](../app/src/main/java/com/s23plus/camera/SensorHealth.java) | Clasificación de salud física (`HEALTHY`, `DAMAGED`, `HAL_PRIVATE`, `UNKNOWN`). |
 | [`DiscoveredSensor.java`](../app/src/main/java/com/s23plus/camera/DiscoveredSensor.java) | Ficha descriptiva inmutable de cada sensor detectado (`facing`: `0 = BACK`, `1 = FRONT`). |
-| [`SensorScanner.java`](../app/src/main/java/com/s23plus/camera/SensorScanner.java) | Escáner on-device no bloqueante en `HandlerThread` con prueba canary por cámara, timeout de seguridad y deduplicación de IDs independientes. |
+| [`SensorScanner.java`](../app/src/main/java/com/s23plus/camera/SensorScanner.java) | Escáner on-device: prueba cada cámara en un hilo y recibe la respuesta en otro (`SensorScannerCallbacks`), con límite de 2 s por lente y deduplicación de IDs independientes. |
 | [`RescueActionSpec.java`](../app/src/main/java/com/s23plus/camera/RescueActionSpec.java) | Especificación inmutable de tarjetas de acción y accesos directos (`FRONT_CAMERA`, `REAR_PRO_PHOTO`, `REAR_QR_DIRECT`, `REAR_PRO_VIDEO`). |
-| [`SensorSelectionState.java`](../app/src/main/java/com/s23plus/camera/SensorSelectionState.java) | Lógica pura de elegibilidad de sensores sanos, saneamiento de selección y serialización determinista. |
+| [`SensorSelectionState.java`](../app/src/main/java/com/s23plus/camera/SensorSelectionState.java) | Lógica pura de elegibilidad de sensores sanos, saneamiento de selección y serialización determinista. Tras revisar, vuelve a elegir las lentes que antes no se podían usar (`selectionAfterScan`). |
 | [`DynamicUiBuilder.java`](../app/src/main/java/com/s23plus/camera/DynamicUiBuilder.java) | Motor puro que genera tarjetas traseras (incluyendo `REAR_QR_DIRECT` sin accesibilidad), lista frontal activa, lista unificada de sensores públicos operativos para el visor (`getSelectablePublicViewerSensors`) y atajos dinámicos. |
 | [`RescuePreferences.java`](../app/src/main/java/com/s23plus/camera/RescuePreferences.java) | Persistencia local en `SharedPreferences` (`camera_rescue_prefs`) para sensores seleccionados, acción del Quick Settings Tile, pasos del Asistente One UI y preferencias del visor universal. |
 | [`RescueShortcutManager.java`](../app/src/main/java/com/s23plus/camera/RescueShortcutManager.java) | Publicación de App Shortcuts dinámicos (hasta 4) y solicitud de atajos fijados vía `ShortcutManager`. |
@@ -64,4 +64,21 @@ flowchart TD
 | [`UniversalCameraController.java`](../app/src/main/java/com/s23plus/camera/UniversalCameraController.java) | Controlador unificado `Camera2` + `MediaRecorder` para sensores frontales y traseros públicos operativos con zoom, EV, flash/linterna, apertura variable `LENS_APERTURE`, foto JPEG y video MP4 transaccional. |
 | [`ViewfinderGridOverlay.java`](../app/src/main/java/com/s23plus/camera/ViewfinderGridOverlay.java) | Superposición ligera de guías de encuadre (`OFF`, `RULE_OF_THIRDS` 3x3 y `CROSSHAIR`) sin asignaciones en `onDraw`. |
 | [`MediaStoreSaver.java`](../app/src/main/java/com/s23plus/camera/MediaStoreSaver.java) | Persistencia transaccional en `MediaStore` con `IS_PENDING`: fotografías JPEG en `Pictures/RescueCam` y sesiones de video MP4 (`PendingVideoSession`) en `Movies/RescueCam`. |
-| [`MainActivity.java`](../app/src/main/java/com/s23plus/camera/MainActivity.java) | Interfaz principal con insets edge-to-edge (`WindowInsets.Type` en API 30+ con respaldo `getSystemWindowInset*` en API 29), rotación de pantalla compatible (`getDisplay()` en API 30+ y `getDefaultDisplay()` en API 29), diagnóstico interactivo, visor universal `Camera2`, grabación MP4 degradable sin audio, exportación/importación `.json` vía SAF, recuperación rápida, asistente One UI, atajos/tile y tarjeta + diálogo offline de Privacidad y Aviso Legal. |
+| [`MainActivity.java`](../app/src/main/java/com/s23plus/camera/MainActivity.java) | Coordina las tres pantallas (`BottomNavView.Section`), los permisos, el ciclo de vida de la cámara, los intents de atajos y panel rápido, la recuperación y el gesto Volver (`OnBackInvokedCallback` en API 33+). La cámara solo se abre con Cámara visible; una revisión interrumpida al salir de la app se descarta. |
+| [`HomeState.java`](../app/src/main/java/com/s23plus/camera/HomeState.java) | Estado puro de Inicio: título, ayuda, lentes, acción principal y secundarias según permiso, fase de la revisión y presencia de la cámara de Samsung (`filterUsableSensors`). |
+| [`LensNames.java`](../app/src/main/java/com/s23plus/camera/LensNames.java) | Nombres cortos de cada lente: Principal, Zoom, Gran angular, Frontal, Grupo de lentes. |
+| [`FriendlyCopy.java`](../app/src/main/java/com/s23plus/camera/FriendlyCopy.java) | Textos cortos para la persona: acciones, pasos de la guía, errores de cámara y de video. |
+| [`PreviewTransform.java`](../app/src/main/java/com/s23plus/camera/PreviewTransform.java) | Cálculo puro del encuadre de la vista previa sin deformarla, con rotación. |
+| [`HomeScreen.java`](../app/src/main/java/com/s23plus/camera/HomeScreen.java) | Pantalla Inicio. Usa `LensDiagramView`. |
+| [`LensDiagramView.java`](../app/src/main/java/com/s23plus/camera/LensDiagramView.java) | Dibujo de las lentes traseras con su estado. |
+| [`CameraScreen.java`](../app/src/main/java/com/s23plus/camera/CameraScreen.java) | Pantalla Cámara: vista previa, disparo, video, zoom, panel y avisos. |
+| [`SettingsScreen.java`](../app/src/main/java/com/s23plus/camera/SettingsScreen.java) | Pantalla Ajustes y sus páginas: botón lateral, accesos directos, lentes, copia y privacidad. |
+| [`BottomNavView.java`](../app/src/main/java/com/s23plus/camera/BottomNavView.java) | Menú inferior; se bloquea al grabar y al revisar. |
+| [`UiKit.java`](../app/src/main/java/com/s23plus/camera/UiKit.java) | Colores de BSCode, tipografía, botones, filas e insets compartidos. |
+| [`CameraLensResolver.java`](../app/src/main/java/com/s23plus/camera/CameraLensResolver.java) | Elige qué lente puede abrir la pantalla Cámara y cómo se llama. |
+| [`QuickTileCatalog.java`](../app/src/main/java/com/s23plus/camera/QuickTileCatalog.java) | Opciones del panel rápido y atajos según las lentes elegidas. |
+| [`ProfileBackupIo.java`](../app/src/main/java/com/s23plus/camera/ProfileBackupIo.java) | Lectura y escritura acotada de la copia `.json` vía SAF. |
+| [`TechnicalLog.java`](../app/src/main/java/com/s23plus/camera/TechnicalLog.java) | Últimos avisos técnicos y datos del teléfono para «Detalles técnicos». |
+| [`WindowEdgeToEdge.java`](../app/src/main/java/com/s23plus/camera/WindowEdgeToEdge.java) | Barras del sistema transparentes y rotación de pantalla (API 29–36). |
+| [`ProjectLinks.java`](../app/src/main/java/com/s23plus/camera/ProjectLinks.java) | Dirección fija para apoyar el proyecto. |
+| [`ExternalLinkOpener.java`](../app/src/main/java/com/s23plus/camera/ExternalLinkOpener.java) | Abre enlaces en el navegador. |

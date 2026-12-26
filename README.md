@@ -19,7 +19,7 @@ It does not repair hardware and requires zero `INTERNET` and zero `Accessibility
 Requires **Android 10+ (API 29+)** starting in `v2.2.0` (`v2.1.0` required Android 11+ / API 30+).
 
 1. Download `camera-rescue-vX.Y.Z.apk` (and optional `.sha256` checksum) from [GitHub Releases](https://github.com/benedetto597/camera-rescue/releases).
-2. **Upgrading from `v2.1.0`:** `v2.1.0` was signed with a temporary key, so Android will reject an in-place update once. Export your profile in the app, uninstall `v2.1.0`, install `v2.2.0`, and import your profile. Your photos and videos remain on the device.
+2. **Upgrading from `v2.1.0`:** `v2.1.0` was signed with a temporary key, so Android will reject an in-place update once. Export your profile in the app, uninstall `v2.1.0`, install `v2.2.0`, restore the backup from **Ajustes → Copia del diagnóstico**, and tap **Revisar mi cámara**. The `v2.1.0` lens check reported working lenses as damaged, so its results are not restored. Your photos and videos remain on the device.
 3. **Updates with Obtainium:** add the repository URL `https://github.com/benedetto597/camera-rescue` in [Obtainium](https://github.com/ImranR98/Obtainium) to track new GitHub Releases APKs.
 4. **Verify signature and checksum:** compare `apksigner verify --print-certs` against the permanent certificate SHA-256 fingerprint (also stored in [`app/signing-certificate.sha256`](app/signing-certificate.sha256)):
 
@@ -31,6 +31,14 @@ F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F
 sha256sum -c camera-rescue-vX.Y.Z.apk.sha256
 apksigner verify --print-certs camera-rescue-vX.Y.Z.apk
 ```
+
+## Using the app
+
+The interface is in Spanish (English is planned for `v2.3.0`) and has three screens:
+
+- **Inicio:** checks each lens and offers what still works: photo, video, QR, or unblocking the camera.
+- **Cámara:** built-in viewfinder with zoom, flash, timer, exposure, grid, and video.
+- **Ajustes:** side-button guide, shortcuts, lens selection, backup, and technical details.
 
 ## Compatibility
 

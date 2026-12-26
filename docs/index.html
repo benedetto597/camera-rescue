@@ -1,280 +1,504 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rescue Cam: Sensor Recovery</title>
+  <title>Rescue Cam: usa las lentes que todavía sirven</title>
+  <meta name="description" content="App gratis para Samsung Galaxy con «Aviso: error de cámara»: revisa cada lente y abre la cámara sin la dañada. Free app for Galaxy phones with “Warning: Camera failed”.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rescue Cam">
+  <meta property="og:description" content="Tu Galaxy sigue tomando fotos aunque le falle una lente.">
+  <meta property="og:image" content="https://benedetto597.github.io/camera-rescue/assets/icon.png">
+  <meta property="og:url" content="https://benedetto597.github.io/camera-rescue/">
+  <link rel="canonical" href="https://benedetto597.github.io/camera-rescue/">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
   <style>
+    /* Marca BSCode: cuadrícula, halo azul, palabra clave en azul y remate en serif naranja. */
+    @font-face { font-family: 'BSCode Sans'; font-weight: 400; font-display: swap; src: url('assets/fonts/inter-400.woff2') format('woff2'); }
+    @font-face { font-family: 'BSCode Sans'; font-weight: 700; font-display: swap; src: url('assets/fonts/inter-700.woff2') format('woff2'); }
+    @font-face { font-family: 'BSCode Serif'; font-style: italic; font-display: swap; src: url('assets/fonts/noto-serif-italic.woff2') format('woff2'); }
+    @font-face { font-family: 'BSCode Mono'; font-display: swap; src: url('assets/fonts/jetbrains-mono-nl.woff2') format('woff2'); }
+
     :root {
-      color-scheme: light dark;
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-alt: #eef3f8;
-      --border: #d5dfea;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0369a1;
-      --accent-hover: #075985;
-      --accent-text: #ffffff;
-      --badge-bg: #e0f2fe;
-      --badge-text: #0369a1;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --line: #30363d;
+      --fg: #e6edf3;
+      --muted: #9aa4af;
+      --accent: #2f81f7;
+      --link: #8bb8fa;
+      --green: #3fb950;
+      --orange: #f0883e;
+      --sans: 'BSCode Sans', system-ui, sans-serif;
+      --serif: 'BSCode Serif', Georgia, serif;
+      --mono: 'BSCode Mono', ui-monospace, Consolas, monospace;
+      color-scheme: dark;
+      scroll-behavior: smooth;
     }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b0f14;
-        --surface: #121923;
-        --surface-alt: #182230;
-        --border: #263447;
-        --text: #e6edf5;
-        --muted: #9fb0c3;
-        --accent: #38bdf8;
-        --accent-hover: #7dd3fc;
-        --accent-text: #07131d;
-        --badge-bg: rgba(56, 189, 248, 0.14);
-        --badge-text: #38bdf8;
-      }
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      color: var(--fg);
+      font: 400 1.0625rem/1.55 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
     }
+    html[data-lang='es'] #en,
+    html[data-lang='en'] #es { display: none; }
 
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 2rem 1.15rem 3.5rem;
+    .page { position: relative; isolation: isolate; overflow: hidden; }
+    .page::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 auto;
+      height: 1100px;
+      background-image:
+        linear-gradient(rgba(230, 237, 243, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230, 237, 243, 0.055) 1px, transparent 1px);
+      background-size: 48px 48px;
+      background-position: center top;
+      -webkit-mask-image: linear-gradient(#000 55%, transparent);
+      mask-image: linear-gradient(#000 55%, transparent);
     }
+    .top, main, footer { width: min(100% - 40px, 1040px); margin-inline: auto; }
 
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.5rem;
-      margin-bottom: 1.25rem;
+    a { color: var(--link); text-underline-offset: 0.2em; }
+    a:hover { color: var(--fg); }
+    :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 6px; }
+
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 14px; }
+    .top a { min-height: 48px; display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.9375rem; text-decoration: none; }
+    .top a:hover { color: var(--fg); }
+    .logo { width: 28px; height: 28px; border-radius: 7px; }
+
+    /* Portada */
+    .hero { display: grid; gap: 44px; padding: 28px 0 64px; }
+    .intro { position: relative; display: grid; justify-items: center; text-align: center; }
+    .intro::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -160px -120px -40px;
+      background: radial-gradient(closest-side, rgba(47, 129, 247, 0.3), transparent);
+      pointer-events: none;
     }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
+    .icon {
+      width: 92px;
+      height: 92px;
+      margin-bottom: 22px;
+      border-radius: 22px;
+      box-shadow: 0 0 0 1px rgba(139, 184, 250, 0.35), 0 0 56px rgba(47, 129, 247, 0.5);
     }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.22rem 0.65rem;
-      border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      border: 1px solid var(--border);
-    }
-
-    h1 {
-      margin: 0 0 0.35rem;
-      font-size: clamp(1.5rem, 4vw, 2rem);
-      line-height: 1.25;
-    }
-
-    .app-id {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .lang-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-top: 1rem;
-    }
-
-    .lang-nav a {
-      text-decoration: none;
-      color: var(--text);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 0.4rem 0.85rem;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .lang-nav a:hover,
-    .lang-nav a:focus-visible {
-      border-color: var(--accent);
+    h1 { margin: 0; font-size: clamp(1.25rem, 5.6vw, 1.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    h1 span {
+      display: block;
       color: var(--accent);
-      outline: none;
+      font-size: clamp(2.75rem, 14.5vw, 3.75rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+      white-space: nowrap;
+      text-shadow: 0 0 18px rgba(47, 129, 247, 0.5), 0 0 60px rgba(47, 129, 247, 0.35);
     }
-
-    section.card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.4rem 1.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    h2 {
-      margin: 0 0 0.65rem;
-      font-size: 1.2rem;
-      color: var(--accent);
-    }
-
-    p {
-      margin: 0 0 0.85rem;
-    }
-
-    .actions {
+    .after { margin: 10px 0 0; color: var(--orange); font: italic 400 clamp(1.25rem, 5.6vw, 1.5rem)/1.3 var(--serif); text-wrap: balance; }
+    .lead { max-width: 42ch; margin: 16px 0 26px; color: var(--muted); text-wrap: pretty; }
+    .button {
+      width: 100%;
+      max-width: 340px;
+      min-height: 56px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      margin: 1rem 0;
-    }
-
-    .btn {
-      display: inline-block;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 14px;
+      background: #1f6feb;
+      color: #fff;
+      font-weight: 700;
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.92rem;
-      padding: 0.55rem 0.95rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
+      transition: background-color 0.15s;
     }
+    .button:hover { background: #1a5fd0; color: #fff; }
+    .button:focus-visible { border-radius: 14px; }
+    .need { margin: 12px 0 0; color: var(--muted); font-size: 0.9375rem; text-wrap: balance; }
+    .old-link { min-height: 48px; display: inline-flex; align-items: center; margin-top: 4px; font-size: 0.9375rem; }
 
-    .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-text);
+    figure { margin: 0; display: grid; justify-items: center; gap: 16px; }
+    .phone {
+      width: min(100%, 290px);
+      padding: 34px 9px 22px;
+      border: 1px solid #3d4550;
+      border-radius: 42px;
+      background: var(--bg);
+      box-shadow: 0 0 0 6px #05080d, 0 0 0 7px var(--line), 0 30px 80px rgba(0, 0, 0, 0.55);
     }
+    .phone img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    figcaption { max-width: 34ch; color: var(--muted); font-size: 0.875rem; line-height: 1.45; text-align: center; text-wrap: balance; }
 
-    .btn.primary:hover,
-    .btn.primary:focus-visible {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      outline: none;
+    /* Secciones */
+    section { display: grid; gap: 20px; padding: 48px 0; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+    section > div { min-width: 0; }
+    section p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+    h2 { margin: 0; font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; }
+    h3 { margin: 0; font-size: 1.0625rem; line-height: 1.35; letter-spacing: -0.01em; }
+    h3 + p { color: var(--muted); }
+    section .aside { margin-top: 24px; color: var(--muted); font-size: 0.9375rem; }
+
+    .does { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+    .does li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 18px; align-items: center; }
+    .ring { width: 60px; height: 60px; }
+
+    .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 20px; }
+    .steps li { counter-increment: step; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .steps li::before {
+      content: counter(step);
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #132a4d;
+      color: var(--link);
+      font-weight: 700;
+      line-height: 1;
     }
+    .steps li > div { padding-top: 5px; }
 
-    .btn:hover,
-    .btn:focus-visible {
-      border-color: var(--accent);
-      outline: none;
+    details { margin-top: 26px; border: 1px solid var(--line); border-radius: 14px; background: rgba(22, 27, 34, 0.94); }
+    summary { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; font-weight: 700; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -5px 4px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+    [open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+    summary:focus-visible { border-radius: 14px; }
+    .more { display: grid; gap: 14px; padding: 2px 18px 20px; color: var(--muted); }
+    .more strong { color: var(--fg); }
+
+    .old .steps { margin-top: 26px; gap: 14px; }
+    .old .steps li::before { background: #3a2415; color: var(--orange); }
+
+    dl { margin: 0; display: grid; gap: 4px; }
+    dt { font-weight: 700; }
+    dt + dd + dt { margin-top: 16px; }
+    dd { margin: 0; max-width: 62ch; }
+    .ok { color: var(--green); }
+    .warn { color: var(--orange); }
+
+    code { font: 0.9em var(--mono); }
+    section .copy {
+      max-width: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #05080d;
+      color: var(--fg);
+      font: 400 0.9375rem/1.6 var(--mono);
+      overflow-wrap: anywhere;
+      user-select: all;
     }
+    .more .copy { margin-top: 0; }
 
-    .meta {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      font-size: 0.92rem;
-      margin: 0.85rem 0;
+    .thanks { gap: 0; justify-items: center; padding-block: 64px; text-align: center; }
+    .thanks .button { margin-top: 26px; }
+
+    footer { padding: 20px 0 48px; border-top: 1px solid var(--line); }
+    .links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+    .links a { min-height: 48px; display: flex; align-items: center; font-size: 0.9375rem; line-height: 1.3; }
+    footer p { margin: 16px 0 0; max-width: 78ch; color: var(--muted); font-size: 0.8125rem; line-height: 1.55; }
+
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; align-items: center; padding: 36px 0 88px; }
+      .intro { justify-items: start; text-align: left; }
+      .icon { width: 112px; height: 112px; margin-bottom: 28px; border-radius: 26px; }
+      h1 { font-size: 2rem; }
+      h1 span { font-size: 5.25rem; }
+      .after { font-size: 1.75rem; }
+      .lead { font-size: 1.125rem; }
+      section { grid-template-columns: 300px minmax(0, 1fr); gap: 64px; padding: 64px 0; }
+      .thanks { grid-template-columns: 1fr; gap: 0; }
+      .links { display: flex; flex-wrap: wrap; column-gap: 32px; }
     }
-
-    .disclaimer {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-bottom: 0;
-    }
-
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.88em;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 1.5rem;
-    }
-
-    @media (max-width: 560px) {
-      .container {
-        padding: 1.15rem 0.85rem 2.5rem;
-      }
-
-      header,
-      section.card {
-        padding: 1.15rem;
-      }
-
-      .actions {
-        flex-direction: column;
-      }
-
-      .btn {
-        text-align: center;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+      * { transition: none !important; }
     }
   </style>
+  <script>
+    // Muestra un solo idioma: el del ancla (#es, #en-2-1-0), el de ?lang= o el del navegador.
+    // Sin JavaScript se ven los dos, uno debajo del otro.
+    (function () {
+      var root = document.documentElement;
+      var titles = {
+        es: 'Rescue Cam: usa las lentes que todavía sirven',
+        en: 'Rescue Cam: use the lenses that still work'
+      };
+      function fromHash() {
+        var match = /^#(es|en)(-|$)/.exec(location.hash);
+        return match && match[1];
+      }
+      function show(lang) {
+        root.lang = lang;
+        root.dataset.lang = lang;
+        document.title = titles[lang];
+      }
+      var asked = new URLSearchParams(location.search).get('lang');
+      var browser = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+      show(fromHash() || (titles.hasOwnProperty(asked) ? asked : browser));
+      addEventListener('hashchange', function () {
+        var lang = fromHash();
+        if (!lang || lang === root.dataset.lang) return;
+        show(lang);
+        document.querySelector(location.hash).scrollIntoView();
+      });
+    })();
+  </script>
 </head>
 <body>
-  <main class="container">
-    <header>
-      <div class="badges">
-        <span class="badge">100% offline</span>
-        <span class="badge">No data collected</span>
-        <span class="badge">Zero AccessibilityService</span>
-      </div>
-      <h1>Rescue Cam: Sensor Recovery</h1>
-      <p class="app-id"><code>io.github.benedetto597.rescuecam</code></p>
-      <nav class="lang-nav" aria-label="Language navigation">
-        <a href="#es">Español</a>
-        <a href="#en">English</a>
-      </nav>
-    </header>
+  <div class="page" id="es" lang="es">
+    <nav class="top" aria-label="Sitio">
+      <a class="by" href="https://bscode.bscodehn.workers.dev/?lang=es"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path fill="#016ec4" d="M0 0h1024v1024H0z"/><path fill="#fff" d="M641 90 832 181V852L641 942 80 727 641 820Z"/><path fill="#fff" d="M269 193 495 149C540 142 564 170 564 212V392C564 425 540 450 508 461 540 470 564 497 564 530V712C564 755 540 781 497 774L269 727Z"/><path fill="#197ac8" d="M352 256 415 247C450 243 465 258 465 288V375C465 400 450 413 420 413H352ZM352 510 420 511C450 512 465 527 465 556V636C465 668 452 679 420 675L352 664Z"/></svg>Una app de BSCode</a>
+      <a class="lang" href="#en" lang="en" hreflang="en">English</a>
+    </nav>
+    <main>
+      <header class="hero">
+        <div class="intro">
+          <img class="icon" src="assets/icon.png" alt="" width="112" height="112">
+          <h1>Rescata tu cámara con <span>Rescue Cam</span></h1>
+          <p class="after">y usa las lentes que todavía sirven.</p>
+          <p class="lead">Para Samsung Galaxy que muestran «Aviso: error de cámara» porque se dañó una lente trasera.</p>
+          <a class="button" data-apk href="https://github.com/benedetto597/camera-rescue/releases/latest">Descargar la app</a>
+          <p class="need" data-version="Versión {v} ({s} MB). Gratis. Android 10 o superior.">Gratis. Android 10 o superior.</p>
+          <a class="old-link" href="#es-2-1-0">¿Ya tienes la 2.1.0? Lee esto primero</a>
+        </div>
+        <figure>
+          <div class="phone"><img src="assets/app-inicio.webp" alt="Pantalla de inicio de Rescue Cam en un Galaxy S23+. Dice «2 de 3 lentes funcionan»: Principal y Zoom funcionan, Gran angular está dañada. Botones: Tomar foto, Grabar video y Leer un QR." width="720" height="1505"></div>
+          <figcaption>Captura real en un Galaxy S23+ con la gran angular dañada.</figcaption>
+        </figure>
+      </header>
 
-    <section id="es" class="card" lang="es">
-      <h2>Español</h2>
-      <p>
-        Utilidad Android 100% offline para diagnosticar sensores <code>Camera2</code> y mantener utilizables las lentes funcionales de un Samsung Galaxy cuando falla un módulo trasero secundario.
-      </p>
-      <div class="actions">
-        <a class="btn primary" href="https://github.com/benedetto597/camera-rescue/releases/latest">Descargar última versión (APK)</a>
-        <a class="btn" href="privacy-policy.html">Política de Privacidad</a>
-        <a class="btn" href="https://github.com/benedetto597/camera-rescue">Repositorio en GitHub</a>
-      </div>
-      <div class="meta">
-        <strong>Requisitos de Android:</strong> <strong>Android 10+ (API 29+)</strong> desde la <code>v2.2.0</code>; la <code>v2.1.0</code> requiere <strong>Android 11+ (API 30+)</strong>.
-      </div>
-      <p class="disclaimer">
-        <strong>Aviso de independencia:</strong> Rescue Cam: Sensor Recovery es una herramienta independiente; no está afiliada, autorizada, respaldada ni conectada con Samsung Electronics Co., Ltd. Los términos «Samsung», «Galaxy» y «One UI» se emplean únicamente con fines descriptivos de compatibilidad de hardware.
-      </p>
-    </section>
+      <section>
+        <h2>Qué hace</h2>
+        <div>
+          <ul class="does">
+          <li><svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#0a0d13" stroke="#3fb950" stroke-width="4"/><circle cx="32" cy="32" r="17" fill="#1c2a44"/><circle cx="32" cy="32" r="8" fill="#05080d"/><circle cx="26" cy="25" r="3" fill="#8bb8fa"/></svg><div><h3>Revisa cada lente</h3><p>Te dice cuáles funcionan y cuál está dañada.</p></div></li>
+          <li><svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#0a0d13" stroke="#f0883e" stroke-width="4" stroke-dasharray="9 6.2"/><circle cx="32" cy="32" r="17" fill="#141b29"/><path d="M12 12 52 52" stroke="#f0883e" stroke-width="4" stroke-linecap="round"/></svg><div><h3>Evita la dañada</h3><p>Abre foto, video y lector QR con las que sirven.</p></div></li>
+          <li><svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#0a0d13" stroke="#2f81f7" stroke-width="4"/><g fill="none" stroke="#8bb8fa" stroke-width="3.5" stroke-linecap="round"><path d="M18 29a20 20 0 0 1 28 0M24 36a11.5 11.5 0 0 1 16 0"/><path d="M20 20 44 47"/></g><circle cx="32" cy="43" r="2.6" fill="#8bb8fa"/></svg><div><h3>No usa internet</h3><p>Sin anuncios, sin cuentas y sin recopilar datos.</p></div></li>
+          </ul>
+          <p class="aside">No repara la lente: para eso hay que cambiar la pieza en un taller.</p>
+        </div>
+      </section>
 
-    <section id="en" class="card" lang="en">
-      <h2>English</h2>
-      <p>
-        100% offline Android utility that diagnoses <code>Camera2</code> sensors and keeps healthy Samsung Galaxy lenses usable when a secondary rear camera module fails.
-      </p>
-      <div class="actions">
-        <a class="btn primary" href="https://github.com/benedetto597/camera-rescue/releases/latest">Download Latest Release (APK)</a>
-        <a class="btn" href="privacy-policy.html">Privacy Policy</a>
-        <a class="btn" href="https://github.com/benedetto597/camera-rescue">GitHub Repository</a>
-      </div>
-      <div class="meta">
-        <strong>Android requirements:</strong> <strong>Android 10+ (API 29+)</strong> starting in <code>v2.2.0</code>; <code>v2.1.0</code> requires <strong>Android 11+ (API 30+)</strong>.
-      </div>
-      <p class="disclaimer">
-        <strong>Independent utility disclaimer:</strong> Rescue Cam: Sensor Recovery is an independent tool not affiliated with, authorized, endorsed, sponsored by, or connected with Samsung Electronics Co., Ltd. The terms "Samsung", "Galaxy", and "One UI" are used solely for descriptive hardware-compatibility purposes.
-      </p>
-    </section>
+      <section>
+        <h2>Cómo instalarla</h2>
+        <div>
+          <ol class="steps">
+            <li><div><h3>Descarga y abre el archivo</h3><p>Pesa menos que una foto.</p></div></li>
+            <li><div><h3>Permite la instalación</h3><p>Android lo pide la primera vez que instalas una app desde el navegador.</p></div></li>
+            <li><div><h3>Toca «Revisar mi cámara»</h3><p>Tarda unos segundos y no guarda fotos.</p></div></li>
+          </ol>
+          <details>
+            <summary>¿Tu teléfono no te deja?</summary>
+            <div class="more">
+              <p><strong>En Samsung</strong> suele ser el Bloqueador automático. Apágalo en Ajustes › Seguridad y privacidad › Bloqueador automático, instala la app y <strong>vuelve a encenderlo</strong>.</p>
+              <p><strong>Desde 2027</strong>, Android pedirá activar antes un permiso avanzado. Se hace una sola vez y hay que esperar un día.</p>
+            </div>
+          </details>
+        </div>
+      </section>
 
+      <section class="old" id="es-2-1-0">
+        <h2>¿Ya tienes la 2.1.0?</h2>
+        <div>
+          <p>Esta vez hay que desinstalarla. Usaba una clave de firma temporal y Android no deja actualizar encima. <strong>Tus fotos y videos se quedan en el teléfono.</strong></p>
+          <ol class="steps">
+            <li><div>En la 2.1.0, toca «Exportar .json» y guarda el archivo.</div></li>
+            <li><div>Desinstala la 2.1.0.</div></li>
+            <li><div>Instala la versión nueva.</div></li>
+            <li><div>Ve a Ajustes › Copia del diagnóstico y toca «Restaurar copia».</div></li>
+            <li><div>En Inicio, toca «Revisar mi cámara». La revisión de la 2.1.0 fallaba y no se restaura.</div></li>
+          </ol>
+          <p class="aside">¿No te importa perder tus ajustes? Sáltate los pasos 1 y 4. Si usabas el botón lateral o accesos directos, configúralos otra vez.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>¿Sirve en mi teléfono?</h2>
+        <div>
+          <dl>
+            <dt class="ok">Comprobado</dt><dd>Galaxy S23+ (SM-S916U1).</dd>
+            <dt class="warn">Sin comprobar</dt><dd>Galaxy S9 a S25, FE, Note 9 a Note 20, Z Fold y Z Flip 1 a 6, y serie A, con Android 10 o superior.</dd>
+          </dl>
+          <p class="aside"><a href="https://github.com/benedetto597/camera-rescue/issues/new">Cuéntame cómo te fue en el tuyo</a>. Se abre GitHub; necesitas una cuenta.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Versiones nuevas</h2>
+        <div>
+          <p>Desde la 2.2.0 se instalan encima, sin perder nada. Para que te avisen, agrega esta dirección en <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>, una app gratuita:</p>
+          <p class="copy">https://github.com/<wbr>benedetto597/camera-rescue</p>
+          <details>
+            <summary>Comprobar que el archivo es auténtico</summary>
+            <div class="more">
+              <p>La huella SHA-256 del certificado debe ser esta. Se ve con <code>apksigner verify --print-certs</code>:</p>
+              <p class="copy">F1:<wbr>8C:<wbr>AE:<wbr>76:<wbr>E2:<wbr>39:<wbr>40:<wbr>F5:<wbr>D3:<wbr>E4:<wbr>2F:<wbr>FE:<wbr>7C:<wbr>3D:<wbr>5D:<wbr>92:<wbr>BF:<wbr>A4:<wbr>65:<wbr>37:<wbr>C9:<wbr>B5:<wbr>36:<wbr>2F:<wbr>F6:<wbr>21:<wbr>5F:<wbr>2F:<wbr>C8:<wbr>C1:<wbr>DB:<wbr>17</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="thanks">
+        <h2>¿Te sirvió?</h2>
+        <p class="after">Es gratis. Tu aporte ayuda a mantenerla.</p>
+        <a class="button" href="support.html?lang=es">Apoyar el proyecto</a>
+      </section>
+    </main>
     <footer>
-      Rescue Cam: Sensor Recovery · <code>io.github.benedetto597.rescuecam</code>
+      <nav class="links" aria-label="Enlaces">
+        <a href="https://github.com/benedetto597/camera-rescue">Código en GitHub</a>
+        <a href="https://github.com/benedetto597/camera-rescue/issues">Reportar un problema</a>
+        <a href="privacy-policy.html">Privacidad</a>
+        <a href="https://bscode.bscodehn.workers.dev/?lang=es">Más proyectos de BSCode</a>
+      </nav>
+      <p>Rescue Cam es independiente. No está afiliada, autorizada ni respaldada por Samsung Electronics Co., Ltd. «Samsung», «Galaxy» y «One UI» se usan solo para describir la compatibilidad.</p>
     </footer>
-  </main>
+  </div>
+
+  <div class="page" id="en" lang="en">
+    <nav class="top" aria-label="Site">
+      <a class="by" href="https://bscode.bscodehn.workers.dev/?lang=en"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path fill="#016ec4" d="M0 0h1024v1024H0z"/><path fill="#fff" d="M641 90 832 181V852L641 942 80 727 641 820Z"/><path fill="#fff" d="M269 193 495 149C540 142 564 170 564 212V392C564 425 540 450 508 461 540 470 564 497 564 530V712C564 755 540 781 497 774L269 727Z"/><path fill="#197ac8" d="M352 256 415 247C450 243 465 258 465 288V375C465 400 450 413 420 413H352ZM352 510 420 511C450 512 465 527 465 556V636C465 668 452 679 420 675L352 664Z"/></svg>An app by BSCode</a>
+      <a class="lang" href="#es" lang="es" hreflang="es">Español</a>
+    </nav>
+    <main>
+      <header class="hero">
+        <div class="intro">
+          <img class="icon" src="assets/icon.png" alt="" width="112" height="112">
+          <h1>Rescue your camera with <span>Rescue Cam</span></h1>
+          <p class="after">and use the lenses that still work.</p>
+          <p class="lead">For Samsung Galaxy phones that show “Warning: Camera failed” because one rear lens is damaged.</p>
+          <a class="button" data-apk href="https://github.com/benedetto597/camera-rescue/releases/latest">Download the app</a>
+          <p class="need" data-version="Version {v} ({s} MB). Free. Android 10 or later.">Free. Android 10 or later.</p>
+          <a class="old-link" href="#en-2-1-0">Already have 2.1.0? Read this first</a>
+        </div>
+        <figure>
+          <div class="phone"><img src="assets/app-inicio.webp" alt="Rescue Cam home screen on a Galaxy S23+, in Spanish. It says 2 of 3 lenses work: Main and Zoom work, Ultra-wide is damaged. Buttons: take photo, record video and read a QR code." width="720" height="1505"></div>
+          <figcaption>Real screenshot from a Galaxy S23+ with a damaged ultra-wide lens. The app is in Spanish for now.</figcaption>
+        </figure>
+      </header>
+
+      <section>
+        <h2>What it does</h2>
+        <div>
+          <ul class="does">
+          <li><svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#0a0d13" stroke="#3fb950" stroke-width="4"/><circle cx="32" cy="32" r="17" fill="#1c2a44"/><circle cx="32" cy="32" r="8" fill="#05080d"/><circle cx="26" cy="25" r="3" fill="#8bb8fa"/></svg><div><h3>Checks every lens</h3><p>It tells you which ones work and which one is damaged.</p></div></li>
+          <li><svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#0a0d13" stroke="#f0883e" stroke-width="4" stroke-dasharray="9 6.2"/><circle cx="32" cy="32" r="17" fill="#141b29"/><path d="M12 12 52 52" stroke="#f0883e" stroke-width="4" stroke-linecap="round"/></svg><div><h3>Avoids the damaged one</h3><p>It opens photo, video and QR with the lenses that work.</p></div></li>
+          <li><svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#0a0d13" stroke="#2f81f7" stroke-width="4"/><g fill="none" stroke="#8bb8fa" stroke-width="3.5" stroke-linecap="round"><path d="M18 29a20 20 0 0 1 28 0M24 36a11.5 11.5 0 0 1 16 0"/><path d="M20 20 44 47"/></g><circle cx="32" cy="43" r="2.6" fill="#8bb8fa"/></svg><div><h3>Never goes online</h3><p>No ads, no accounts and no data collection.</p></div></li>
+          </ul>
+          <p class="aside">It does not repair the lens: a repair shop has to replace that part.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>How to install it</h2>
+        <div>
+          <ol class="steps">
+            <li><div><h3>Download and open the file</h3><p>It is smaller than a photo.</p></div></li>
+            <li><div><h3>Allow the installation</h3><p>Android asks the first time you install an app from your browser.</p></div></li>
+            <li><div><h3>Tap “Revisar mi cámara”</h3><p>That means “Check my camera”. It takes a few seconds and saves no photos.</p></div></li>
+          </ol>
+          <details>
+            <summary>Is your phone blocking it?</summary>
+            <div class="more">
+              <p><strong>On Samsung</strong> it is usually Auto Blocker. Turn it off in Settings › Security and privacy › Auto Blocker, install the app and <strong>turn it back on</strong>.</p>
+              <p><strong>From 2027</strong>, Android will first ask you to enable an advanced permission. You do it only once and have to wait a day.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="old" id="en-2-1-0">
+        <h2>Already have 2.1.0?</h2>
+        <div>
+          <p>This time you need to uninstall it. It used a temporary signing key and Android will not update over it. <strong>Your photos and videos stay on your phone.</strong></p>
+          <ol class="steps">
+            <li><div>In 2.1.0, tap “Exportar .json” and save the file.</div></li>
+            <li><div>Uninstall 2.1.0.</div></li>
+            <li><div>Install the new version.</div></li>
+            <li><div>Go to Ajustes › Copia del diagnóstico and tap “Restaurar copia”.</div></li>
+            <li><div>In Inicio, tap “Revisar mi cámara”. The 2.1.0 lens check was faulty, so its result is not restored.</div></li>
+          </ol>
+          <p class="aside">Don’t mind losing your settings? Skip steps 1 and 4. If you used the side button or shortcuts, set them up again.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Will it work on my phone?</h2>
+        <div>
+          <dl>
+            <dt class="ok">Tested</dt><dd>Galaxy S23+ (SM-S916U1).</dd>
+            <dt class="warn">Not tested yet</dt><dd>Galaxy S9 to S25, FE, Note 9 to Note 20, Z Fold and Z Flip 1 to 6, and A series, on Android 10 or later.</dd>
+          </dl>
+          <p class="aside"><a href="https://github.com/benedetto597/camera-rescue/issues/new">Tell me how it went on yours</a>. It opens GitHub; you need an account.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>New versions</h2>
+        <div>
+          <p>From 2.2.0 on they install over the old one and keep everything. To get notified, add this address in <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>, a free app:</p>
+          <p class="copy">https://github.com/<wbr>benedetto597/camera-rescue</p>
+          <details>
+            <summary>Check that the file is genuine</summary>
+            <div class="more">
+              <p>The certificate’s SHA-256 fingerprint must be this one. You can see it with <code>apksigner verify --print-certs</code>:</p>
+              <p class="copy">F1:<wbr>8C:<wbr>AE:<wbr>76:<wbr>E2:<wbr>39:<wbr>40:<wbr>F5:<wbr>D3:<wbr>E4:<wbr>2F:<wbr>FE:<wbr>7C:<wbr>3D:<wbr>5D:<wbr>92:<wbr>BF:<wbr>A4:<wbr>65:<wbr>37:<wbr>C9:<wbr>B5:<wbr>36:<wbr>2F:<wbr>F6:<wbr>21:<wbr>5F:<wbr>2F:<wbr>C8:<wbr>C1:<wbr>DB:<wbr>17</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="thanks">
+        <h2>Did it help?</h2>
+        <p class="after">It is free. Your support helps maintain it.</p>
+        <a class="button" href="support.html?lang=en">Support the project</a>
+      </section>
+    </main>
+    <footer>
+      <nav class="links" aria-label="Links">
+        <a href="https://github.com/benedetto597/camera-rescue">Code on GitHub</a>
+        <a href="https://github.com/benedetto597/camera-rescue/issues">Report a problem</a>
+        <a href="privacy-policy.html">Privacy</a>
+        <a href="https://bscode.bscodehn.workers.dev/?lang=en">More projects by BSCode</a>
+      </nav>
+      <p>Rescue Cam is independent. It is not affiliated with, authorized or endorsed by Samsung Electronics Co., Ltd. “Samsung”, “Galaxy” and “One UI” are used only to describe compatibility.</p>
+    </footer>
+  </div>
+
+  <script>
+    // El botón descarga directo la última APK. Si GitHub no responde, queda el enlace a la página de la versión.
+    (function () {
+      var repo = 'benedetto597/camera-rescue';
+      fetch('https://api.github.com/repos/' + repo + '/releases/latest')
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (release) {
+          var version = release && /^v(\d+\.\d+\.\d+)$/.exec(release.tag_name);
+          if (!version) return;
+          var name = 'camera-rescue-v' + version[1] + '.apk';
+          var apk = release.assets.find(function (asset) { return asset.name === name; });
+          if (!apk) return;
+          document.querySelectorAll('[data-apk]').forEach(function (link) {
+            link.href = 'https://github.com/' + repo + '/releases/download/v' + version[1] + '/' + name;
+          });
+          document.querySelectorAll('[data-version]').forEach(function (note) {
+            note.textContent = note.dataset.version
+              .replace('{v}', version[1])
+              .replace('{s}', (apk.size / 1e6).toFixed(1));
+          });
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>

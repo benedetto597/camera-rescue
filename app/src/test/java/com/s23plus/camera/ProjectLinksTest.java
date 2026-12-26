@@ -28,7 +28,8 @@ public final class ProjectLinksTest {
         testSupportUrlConstant();
         testSupportHtmlPage();
         testPrivacyPolicyMentionsSupportButton();
-        System.out.println("PASS: Todas las pruebas unitarias de ProjectLinksTest finalizaron con exito (3/3).");
+        testProjectPage();
+        System.out.println("PASS: Todas las pruebas unitarias de ProjectLinksTest finalizaron con exito (4/4).");
     }
 
     private static void testSupportUrlConstant() {
@@ -86,6 +87,36 @@ public final class ProjectLinksTest {
                 "docs/privacy-policy.html debe mencionar «Apoyar el proyecto»");
         assertTrue(privacyPolicy.contains("Support the project"),
                 "docs/privacy-policy.html debe mencionar «Support the project»");
+    }
+
+    private static void testProjectPage() {
+        Path repoRoot = resolveRepoRoot();
+        assertTrue(repoRoot != null,
+                "No se pudo localizar la raiz del repositorio con app/src/main/AndroidManifest.xml");
+
+        // <wbr> solo marca dónde se puede partir la línea.
+        String html = readUtf8(repoRoot.resolve("docs/index.html")).replace("<wbr>", "");
+
+        String certificate = readUtf8(repoRoot.resolve("app/signing-certificate.sha256"))
+                .trim().toUpperCase(Locale.ROOT);
+        String fingerprint = certificate.replaceAll("(..)(?!$)", "$1:");
+        assertEquals(2, countMatches(html, Pattern.compile("[0-9A-F]{2}(:[0-9A-F]{2}){31}")),
+                "docs/index.html debe mostrar la huella una vez por idioma");
+        assertEquals(2, countMatches(html, Pattern.compile(Pattern.quote(fingerprint))),
+                "La huella de docs/index.html debe coincidir con app/signing-certificate.sha256");
+
+        for (String lang : new String[] {"es", "en"}) {
+            assertTrue(html.contains("id=\"" + lang + "\""),
+                    "docs/index.html debe tener la versión " + lang);
+            assertTrue(html.contains("id=\"" + lang + "-2-1-0\""),
+                    "docs/index.html debe avisar a quien tenga la v2.1.0 en " + lang);
+            assertTrue(html.contains("support.html?lang=" + lang),
+                    "docs/index.html debe enlazar la página de apoyo en " + lang);
+        }
+        assertTrue(html.contains("https://github.com/benedetto597/camera-rescue/releases/latest"),
+                "docs/index.html debe enlazar la última versión publicada");
+        assertFalse(Pattern.compile("(?:src=|url\\()[\"']?https?://", Pattern.CASE_INSENSITIVE).matcher(html).find(),
+                "docs/index.html no debe cargar recursos de otros sitios");
     }
 
     private static int countMatches(String text, Pattern pattern) {

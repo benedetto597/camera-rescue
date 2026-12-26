@@ -19,7 +19,7 @@ It does not repair hardware and requires zero `INTERNET` and zero `Accessibility
 Requires **Android 10+ (API 29+)** starting in `v2.2.0` (`v2.1.0` required Android 11+ / API 30+).
 
 1. Download `camera-rescue-vX.Y.Z.apk` (and optional `.sha256` checksum) from [GitHub Releases](https://github.com/benedetto597/camera-rescue/releases).
-2. **Upgrading from `v2.1.0`:** `v2.1.0` was signed with a temporary key, so Android will reject an in-place update once. Export your profile in the app, uninstall `v2.1.0`, install `v2.2.0`, restore the backup from **Ajustes → Copia del diagnóstico**, and tap **Revisar mi cámara**. The `v2.1.0` lens check reported working lenses as damaged, so its results are not restored. Your photos and videos remain on the device.
+2. **Upgrading from `v2.1.0`:** `v2.1.0` was signed with a temporary key, so Android will reject an in-place update once. Export your profile in the app, uninstall `v2.1.0`, install the latest version, restore the backup from **Ajustes → Copia del diagnóstico**, and tap **Revisar mi cámara**. The `v2.1.0` lens check reported working lenses as damaged, so its results are not restored. Your photos and videos remain on the device.
 3. **Updates with Obtainium:** add the repository URL `https://github.com/benedetto597/camera-rescue` in [Obtainium](https://github.com/ImranR98/Obtainium) to track new GitHub Releases APKs.
 4. **Verify signature and checksum:** compare `apksigner verify --print-certs` against the permanent certificate SHA-256 fingerprint (also stored in [`app/signing-certificate.sha256`](app/signing-certificate.sha256)):
 
@@ -59,7 +59,7 @@ flowchart TD
     end
 
     subgraph PROBE["2. Health Probe (SensorScanner)"]
-        CANARY["Background HandlerThread<br/>openCamera() canary probe (2 s timeout)"]
+        CANARY["Background HandlerThread<br/>Open the lens and wait for one image<br/>(2 s + 4 s timeouts)"]
         CLASS{"Classify DiscoveredSensor"}
         OK["HEALTHY<br/>Public front (1, 3) or working rear"]
         BAD["DAMAGED<br/>Error / disconnect / HAL timeout<br/>(e.g. logical 0, Ultra-Wide 2)"]
@@ -127,7 +127,7 @@ gradle lintRelease assembleDebug --no-daemon
 # Windows: run all pure-Java unit test suites
 powershell -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 
-# Windows: direct SDK CLI build -> dist\camera-rescue-v2.2.0.apk
+# Windows: direct SDK CLI build -> dist\camera-rescue-v2.2.1.apk
 powershell -ExecutionPolicy Bypass -File .\scripts\build-local.ps1
 ```
 
@@ -146,7 +146,7 @@ Release builds read signing credentials from environment variables first, fallin
 In CI (`.github/workflows/release-apk.yml`), [`scripts/require-signing-env.sh`](scripts/require-signing-env.sh) stops the build if any signing secret is missing, and [`scripts/verify-apk.sh`](scripts/verify-apk.sh) checks the signed APK against [`app/signing-certificate.sha256`](app/signing-certificate.sha256), version metadata, non-debuggable status, and allowed permissions:
 
 ```bash
-bash scripts/verify-apk.sh dist/camera-rescue-v2.2.0.apk 2.2.0 8
+bash scripts/verify-apk.sh dist/camera-rescue-v2.2.1.apk 2.2.1 9
 ```
 
 ## Privacy

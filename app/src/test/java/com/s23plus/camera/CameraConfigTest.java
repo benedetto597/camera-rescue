@@ -22,8 +22,8 @@ public final class CameraConfigTest {
     private static void testAppBrandingAndShortLabels() {
         assertEquals("Rescue Cam: Sensor Recovery", CameraConfig.APP_TITLE, "APP_TITLE debe ser marca neutral");
         assertEquals("Rescue Cam", CameraConfig.APP_SHORT_NAME, "APP_SHORT_NAME debe ser Rescue Cam");
-        assertEquals("2.2.0", CameraConfig.APP_VERSION, "APP_VERSION debe ser 2.2.0");
-        assertEquals(8, CameraConfig.APP_VERSION_CODE, "APP_VERSION_CODE debe ser 8");
+        assertEquals("2.2.1", CameraConfig.APP_VERSION, "APP_VERSION debe ser 2.2.1");
+        assertEquals(9, CameraConfig.APP_VERSION_CODE, "APP_VERSION_CODE debe ser 9");
         assertEquals("io.github.benedetto597.rescuecam", CameraConfig.APPLICATION_ID,
                 "APPLICATION_ID debe ser io.github.benedetto597.rescuecam");
         assertEquals(36, CameraConfig.TARGET_SDK, "TARGET_SDK debe ser 36");

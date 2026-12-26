@@ -242,7 +242,7 @@ public final class DiagnosticProfileCodec {
     }
 
     /**
-     * Las versiones anteriores a la 2.2.0 daban por dañadas lentes sanas: su revisión no se restaura.
+     * La 2.2.0 daba por buenas lentes dañadas, y las anteriores al revés: su revisión no se restaura.
      */
     public static boolean hasReliableScan(String appVersion) {
         if (appVersion == null) {
@@ -252,7 +252,8 @@ public final class DiagnosticProfileCodec {
         try {
             int major = Integer.parseInt(parts[0]);
             int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
-            return major > 2 || (major == 2 && minor >= 2);
+            int patch = parts.length > 2 ? Integer.parseInt(parts[2]) : 0;
+            return major > 2 || (major == 2 && (minor > 2 || (minor == 2 && patch >= 1)));
         } catch (NumberFormatException e) {
             return false;
         }

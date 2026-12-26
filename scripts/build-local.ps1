@@ -80,8 +80,8 @@ if ($LASTEXITCODE -ne 0) { throw "Fallo en aapt2 compile" }
     --custom-package com.s23plus.camera `
     --min-sdk-version 29 `
     --target-sdk-version 36 `
-    --version-code 8 `
-    --version-name "2.2.0" `
+    --version-code 9 `
+    --version-name "2.2.1" `
     -o "$BuildDir\unaligned.apk" `
     --java "$BuildDir\gen" `
     "$BuildDir\compiled_res\res.zip"
@@ -109,7 +109,7 @@ $Zip.Dispose()
 if ($LASTEXITCODE -ne 0) { throw "Fallo en zipalign" }
 
 Write-Host "[6/7] Firmando APK (v1 + v2 + v3) con apksigner..."
-$FinalApk = Join-Path $DistDir "camera-rescue-v2.2.0.apk"
+$FinalApk = Join-Path $DistDir "camera-rescue-v2.2.1.apk"
 
 $HasReleaseEnv = (-not [string]::IsNullOrWhiteSpace($env:ANDROID_KEYSTORE_PATH)) `
     -and (-not [string]::IsNullOrWhiteSpace($env:ANDROID_KEYSTORE_PASSWORD)) `
@@ -155,8 +155,8 @@ if ($LASTEXITCODE -ne 0) { throw "Fallo ejecutando aapt2 dump badging" }
 
 $RequiredTokens = @(
     "name='io.github.benedetto597.rescuecam'",
-    "versionCode='8'",
-    "versionName='2.2.0'",
+    "versionCode='9'",
+    "versionName='2.2.1'",
     "targetSdkVersion:'36'",
     "application-label:'Rescue Cam'"
 )
@@ -180,6 +180,6 @@ foreach ($Token in $ForbiddenTokens) {
     }
 }
 
-Write-Host "Badging verification PASSED (package, versionCode=8, versionName=2.2.0, minSdk=29, targetSdk=36, label, 0 forbidden permissions)."
+Write-Host "Badging verification PASSED (package, versionCode=9, versionName=2.2.1, minSdk=29, targetSdk=36, label, 0 forbidden permissions)."
 Write-Host "EXITO: APK generado, firmado y verificado en $FinalApk"
 Get-Item $FinalApk | Select-Object FullName, Length, LastWriteTime

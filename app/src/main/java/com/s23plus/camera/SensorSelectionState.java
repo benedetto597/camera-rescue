@@ -78,6 +78,23 @@ public final class SensorSelectionState {
     }
 
     /**
+     * Siguiente lente al tocar «Cambiar», saltando las que fallaron al abrir; {@code null} si no hay otra.
+     */
+    public static String nextLensId(List<String> candidates, String currentId, Set<String> failedIds) {
+        if (candidates == null) {
+            return null;
+        }
+        int start = candidates.indexOf(currentId);
+        for (int step = 1; step <= candidates.size(); step++) {
+            String next = candidates.get((start + step) % candidates.size());
+            if (!next.equals(currentId) && !failedIds.contains(next)) {
+                return next;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Serializa un conjunto de IDs en una cadena ordenada, recortada y separada por comas.
      */
     public static String serializeSelectedIds(Set<String> ids) {

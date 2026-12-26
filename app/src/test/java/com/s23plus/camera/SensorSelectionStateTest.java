@@ -16,9 +16,25 @@ public final class SensorSelectionStateTest {
         testDefaultSelectedIds();
         testSanitizeSelection();
         testSelectionAfterScan();
+        testNextLensSkipsFailedOnes();
         testSerializeAndDeserializeRoundTrip();
         testRescueActionSpecConstructionAndValidation();
-        System.out.println("PASS: Todas las pruebas unitarias de SensorSelectionStateTest finalizaron con exito (6/6).");
+        System.out.println("PASS: Todas las pruebas unitarias de SensorSelectionStateTest finalizaron con exito (7/7).");
+    }
+
+    /** Caso real del S23+: tras fallar la 2, «Cambiar» debe llegar a la 3 y no reintentar siempre la misma. */
+    private static void testNextLensSkipsFailedOnes() {
+        List<String> ids = Arrays.asList("1", "2", "3");
+        Set<String> none = Collections.emptySet();
+        Set<String> failed = Collections.singleton("2");
+        assertEquals("2", SensorSelectionState.nextLensId(ids, "1", none), "Sin fallos pasa a la siguiente");
+        assertEquals("1", SensorSelectionState.nextLensId(ids, "3", none), "Tras la ultima vuelve a la primera");
+        assertEquals("3", SensorSelectionState.nextLensId(ids, "1", failed), "Debe saltar la lente que fallo");
+        assertEquals("1", SensorSelectionState.nextLensId(ids, "3", failed), "Tambien al dar la vuelta");
+        assertEquals("1", SensorSelectionState.nextLensId(ids, "9", failed), "Si la actual no esta, empieza por la primera");
+        assertEquals(null, SensorSelectionState.nextLensId(Arrays.asList("1", "2"), "1", failed), "Sin otra lente no hay cambio");
+        assertEquals(null, SensorSelectionState.nextLensId(Collections.singletonList("1"), "1", none), "Con una sola no hay cambio");
+        assertEquals(null, SensorSelectionState.nextLensId(null, "1", none), "Sin lista no hay cambio");
     }
 
     private static List<DiscoveredSensor> sampleSensors() {

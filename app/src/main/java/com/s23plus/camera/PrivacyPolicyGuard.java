@@ -13,8 +13,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Política pura Java de auditoría técnica para cumplimiento con Google Play Store (v2.1.0):
- * - Título libre de marcas registradas y <= 30 caracteres.
+ * Guardia pura Java de privacidad, permisos y configuración técnica:
+ * - Título libre de marcas registradas ajenas.
  * - applicationId reverse-DNS en minúsculas sin marcas registradas.
  * - API objetivo >= 36, minSdk >= 29, allowBackup = false, cero AccessibilityService.
  * - Permisos estrictamente acotados a CAMERA, RECORD_AUDIO y BIND_QUICK_SETTINGS_TILE (cero INTERNET).
@@ -22,10 +22,9 @@ import java.util.regex.Pattern;
  *
  * Clase 100% Java pura (sin dependencias de android.*).
  */
-public final class PlayStoreCompliancePolicy {
+public final class PrivacyPolicyGuard {
 
-    public static final int MAX_PLAY_TITLE_LENGTH = 30;
-    public static final int MIN_REQUIRED_PLAY_TARGET_SDK = 36;
+    public static final int MIN_TARGET_SDK = 36;
     public static final int MIN_SUPPORTED_SDK = 29;
 
     public static final Set<String> FORBIDDEN_PERMISSIONS = Collections.unmodifiableSet(
@@ -75,7 +74,7 @@ public final class PlayStoreCompliancePolicy {
             Pattern.compile("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}$");
 
     /**
-     * Instantánea inmutable de metadatos del manifiesto y configuración de publicación.
+     * Instantánea inmutable de metadatos del manifiesto y configuración de la aplicación.
      */
     public static final class ManifestSnapshot {
         public final String applicationId;
@@ -132,7 +131,7 @@ public final class PlayStoreCompliancePolicy {
     }
 
     /**
-     * Resultado inmutable de auditoría de cumplimiento.
+     * Resultado inmutable de auditoría de privacidad y permisos.
      */
     public static final class ComplianceReport {
         public final boolean compliant;
@@ -149,7 +148,7 @@ public final class PlayStoreCompliancePolicy {
     }
 
     /**
-     * Resumen offline inmutable de Data Safety para UI y documentación técnica.
+     * Resumen offline inmutable de privacidad y permisos para UI y documentación técnica.
      */
     public static final class DataSafetySummary {
         public final boolean collectsUserData;
@@ -182,11 +181,11 @@ public final class PlayStoreCompliancePolicy {
         }
     }
 
-    private PlayStoreCompliancePolicy() {
+    private PrivacyPolicyGuard() {
     }
 
     /**
-     * Valida el título público de Play Store (no nulo/blanco, <= 30 chars, sin marcas registradas).
+     * Valida el título público de la aplicación (no nulo/blanco y sin marcas registradas ajenas).
      */
     public static List<String> validateAppTitle(String title) {
         List<String> violations = new ArrayList<>();
@@ -195,9 +194,6 @@ public final class PlayStoreCompliancePolicy {
             return violations;
         }
         String trimmed = title.trim();
-        if (trimmed.length() > MAX_PLAY_TITLE_LENGTH) {
-            violations.add("El título excede el límite de Play Store (" + MAX_PLAY_TITLE_LENGTH + " caracteres): " + trimmed.length());
-        }
         String lower = trimmed.toLowerCase(Locale.ROOT);
         String[] tokens = lower.split("[^a-z0-9]+");
         for (String prefix : TRADEMARK_TITLE_PREFIXES) {
@@ -285,7 +281,7 @@ public final class PlayStoreCompliancePolicy {
     }
 
     /**
-     * Ejecuta la auditoría integral de cumplimiento Play Store sobre una instantánea del manifiesto.
+     * Ejecuta la auditoría integral de privacidad y permisos sobre una instantánea del manifiesto.
      */
     public static ComplianceReport audit(ManifestSnapshot snapshot) {
         if (snapshot == null) {
@@ -299,8 +295,8 @@ public final class PlayStoreCompliancePolicy {
         if (snapshot.minSdk < MIN_SUPPORTED_SDK) {
             violations.add("minSdk debe ser >= " + MIN_SUPPORTED_SDK + " (actual: " + snapshot.minSdk + ").");
         }
-        if (snapshot.targetSdk < MIN_REQUIRED_PLAY_TARGET_SDK) {
-            violations.add("targetSdk debe ser >= " + MIN_REQUIRED_PLAY_TARGET_SDK + " (actual: " + snapshot.targetSdk + ").");
+        if (snapshot.targetSdk < MIN_TARGET_SDK) {
+            violations.add("targetSdk debe ser >= " + MIN_TARGET_SDK + " (actual: " + snapshot.targetSdk + ").");
         }
         if (snapshot.minSdk > snapshot.targetSdk) {
             violations.add("minSdk (" + snapshot.minSdk + ") no puede superar a targetSdk (" + snapshot.targetSdk + ").");
@@ -336,7 +332,7 @@ public final class PlayStoreCompliancePolicy {
     }
 
     /**
-     * Construye el resumen determinista 100% offline para la sección Data Safety y la tarjeta legal de la app.
+     * Construye el resumen determinista 100% offline para la sección de privacidad y la tarjeta legal de la app.
      */
     public static DataSafetySummary buildOfflineDataSafetySummary() {
         return new DataSafetySummary(

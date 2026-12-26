@@ -16,8 +16,8 @@ public final class CameraConfig {
     public static final String APP_SHORT_NAME = "Rescue Cam";
     public static final String APP_VERSION = "2.2.0";
     public static final int APP_VERSION_CODE = 8;
-    public static final String PLAY_APPLICATION_ID = "io.github.benedetto597.rescuecam";
-    public static final int TARGET_PLAY_SDK = 36;
+    public static final String APPLICATION_ID = "io.github.benedetto597.rescuecam";
+    public static final int TARGET_SDK = 36;
     public static final String PRIVACY_POLICY_URL = "https://benedetto597.github.io/camera-rescue/privacy-policy.html";
     public static final String TRADEMARK_DISCLAIMER =
             "Rescue Cam es una herramienta de utilidad independiente. No está afiliada, autorizada, respaldada ni conectada con Samsung Electronics Co., Ltd. "

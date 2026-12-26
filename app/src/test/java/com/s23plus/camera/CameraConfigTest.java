@@ -20,14 +20,13 @@ public final class CameraConfigTest {
     }
 
     private static void testAppBrandingAndShortLabels() {
-        assertEquals("Rescue Cam: Sensor Recovery", CameraConfig.APP_TITLE, "APP_TITLE debe ser marca neutral Play Store");
-        assertTrue(CameraConfig.APP_TITLE.length() <= 30, "APP_TITLE no debe exceder 30 caracteres");
+        assertEquals("Rescue Cam: Sensor Recovery", CameraConfig.APP_TITLE, "APP_TITLE debe ser marca neutral");
         assertEquals("Rescue Cam", CameraConfig.APP_SHORT_NAME, "APP_SHORT_NAME debe ser Rescue Cam");
         assertEquals("2.2.0", CameraConfig.APP_VERSION, "APP_VERSION debe ser 2.2.0");
         assertEquals(8, CameraConfig.APP_VERSION_CODE, "APP_VERSION_CODE debe ser 8");
-        assertEquals("io.github.benedetto597.rescuecam", CameraConfig.PLAY_APPLICATION_ID,
-                "PLAY_APPLICATION_ID debe ser io.github.benedetto597.rescuecam");
-        assertEquals(36, CameraConfig.TARGET_PLAY_SDK, "TARGET_PLAY_SDK debe ser 36");
+        assertEquals("io.github.benedetto597.rescuecam", CameraConfig.APPLICATION_ID,
+                "APPLICATION_ID debe ser io.github.benedetto597.rescuecam");
+        assertEquals(36, CameraConfig.TARGET_SDK, "TARGET_SDK debe ser 36");
         assertEquals("https://benedetto597.github.io/camera-rescue/privacy-policy.html",
                 CameraConfig.PRIVACY_POLICY_URL, "PRIVACY_POLICY_URL incorrecta");
         assertTrue(CameraConfig.TRADEMARK_DISCLAIMER != null

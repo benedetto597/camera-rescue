@@ -320,7 +320,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         // 8. Tarjeta de Perfil Offline (.json · SAF) (v2.0.0)
         root.addView(buildOfflineProfileCard());
 
-        // 9. Tarjeta de Privacidad, Seguridad de Datos y Aviso Legal (v2.1.0)
+        // 9. Tarjeta de Privacidad y Aviso Legal
         root.addView(buildPrivacyAndComplianceCard());
 
         rootScroll.addView(root);
@@ -1029,12 +1029,12 @@ public final class MainActivity extends Activity implements UniversalCameraContr
     }
 
     /**
-     * Construye la tarjeta informativa offline de privacidad, permisos mínimos,
-     * Seguridad de Datos (Data Safety) y aviso legal de independencia (v2.1.0).
+     * Construye la tarjeta informativa offline de privacidad, permisos mínimos
+     * y aviso legal de independencia.
      */
     private LinearLayout buildPrivacyAndComplianceCard() {
-        final PlayStoreCompliancePolicy.DataSafetySummary summary =
-                PlayStoreCompliancePolicy.buildOfflineDataSafetySummary();
+        final PrivacyPolicyGuard.DataSafetySummary summary =
+                PrivacyPolicyGuard.buildOfflineDataSafetySummary();
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -1081,7 +1081,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         card.addView(disclaimerView);
 
         Button detailsButton = createShortButton(
-                "📄 Ver Política de Privacidad y Seguridad de Datos",
+                "📄 Privacidad",
                 "#0F172A",
                 "#38BDF8",
                 true
@@ -1090,15 +1090,15 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(44));
         detailsButton.setLayoutParams(btnLp);
-        detailsButton.setOnClickListener(v -> showPrivacyAndDataSafetyDialog(summary));
+        detailsButton.setOnClickListener(v -> showPrivacyDialog(summary));
         card.addView(detailsButton);
 
         return card;
     }
 
-    private void showPrivacyAndDataSafetyDialog(PlayStoreCompliancePolicy.DataSafetySummary summary) {
+    private void showPrivacyDialog(PrivacyPolicyGuard.DataSafetySummary summary) {
         String message =
-                "Seguridad de Datos (Data Safety):\n"
+                "Privacidad:\n"
                         + "• Recopilación de datos: " + (summary.collectsUserData ? "Sí" : "No recopila datos") + "\n"
                         + "• Compartición con terceros: " + (summary.sharesDataWithThirdParties ? "Sí" : "No comparte datos con terceros") + "\n"
                         + "• Acceso a red (INTERNET): " + (summary.usesInternetPermission ? "Activo" : "Sin permiso INTERNET (100% offline)") + "\n"
@@ -1116,7 +1116,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
                         + summary.trademarkDisclaimer;
 
         new android.app.AlertDialog.Builder(this)
-                .setTitle("Política de Privacidad y Seguridad de Datos")
+                .setTitle("Privacidad")
                 .setMessage(message)
                 .setPositiveButton("Cerrar", null)
                 .show();

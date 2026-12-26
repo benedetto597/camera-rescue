@@ -12,7 +12,7 @@ Offline Android camera diagnostic and recovery utility (`io.github.benedetto597.
 >
 > **Independent Utility Disclaimer:** *Rescue Cam: Sensor Recovery* is an independent tool not affiliated with, authorized, endorsed, or connected with Samsung Electronics Co., Ltd. The terms "Samsung", "Galaxy", and "One UI" are used solely for descriptive hardware-compatibility purposes.
 
-![Rescue Cam: Sensor Recovery](docs/play-store-assets/feature-graphic-1024x500.png)
+![Rescue Cam: Sensor Recovery](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
 ## Overview
 
@@ -242,8 +242,8 @@ camera-rescue/
 │   ├── index.html               # Static bilingual GitHub Pages landing page
 │   ├── play-store-readiness.md  # ADR, Data Safety matrix, API 36 compliance, and signing runbook
 │   ├── privacy-policy.html      # Static bilingual privacy policy (served on GitHub Pages)
-│   ├── play-store-assets/       # Verified store icon (512x512) and feature graphic (1024x500)
 │   └── ROADMAP.md               # Version milestones (v1.0.1 -> v2.2.0) and Galaxy compatibility matrix
+├── fastlane/metadata/           # Verified app icon (512x512) and feature graphic (1024x500)
 ├── scripts/
 │   ├── common.ps1               # Shared JAVA_HOME and ANDROID_HOME / ANDROID_SDK_ROOT resolvers
 │   ├── test-local.ps1           # Compiles and runs all 11 pure-Java test suites locally

@@ -149,7 +149,7 @@ Confirm `aapt2 dump badging` prints:
 
 ## 6. Pre-Submission Technical Checklist
 
-- [x] **GitHub Pages Landing & Privacy Policy**: GitHub Pages enabled on `main` (`/docs`) serving `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`) plus a static bilingual landing page (`docs/index.html`) at the root.
+- [x] **GitHub Pages Landing & Privacy Policy**: GitHub Pages enabled on `main` (`/docs`) serving `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`) A static bilingual landing page for the site root (`docs/index.html`) goes live once it reaches `main`.
 - [x] **Pure-Java Compliance & Unit Suites**: `scripts/test-local.ps1` passes all 11 suites (`93/93 PASS`, including `PlayStoreCompliancePolicyTest` `12/12` with cross-file `minSdk` contract verification).
 - [x] **Upload Keystore, 4 GitHub Secrets & Node 24 `$0`-Cost CI Workflows**: External Upload Keystore (`rescue-cam-upload`, SHA-256 `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`), 4 GitHub Secrets verified, and `.github/workflows/release-apk.yml` (`v*`) + `.github/workflows/build-play-aab.yml` (`workflow_dispatch`) updated to Node.js 24 actions.
 - [x] **Signed Release AAB Verified (`v2.1.0`)**: `.github/workflows/build-play-aab.yml` succeeded (run `46216223703`) and `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was verified locally with `jarsigner -verify` (`jar verified.`) + `keytool -printcert`.

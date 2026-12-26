@@ -4,14 +4,14 @@
 
 ## 1. Estado Actual Verificado
 
-- **Versión liberada (`v2.1.0`):** `v2.1.0` (`versionCode = 7`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `targetSdk = 36`, `compileSdk = 36`). Los artefactos `v2.1.0` **ya publicados/generados** (APK y AAB) usan **`minSdk = 30` (Android 11+)**.
+- **Versión liberada:** `v2.1.0` (`versionCode = 7`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `targetSdk = 36`, `compileSdk = 36`). Los artefactos `v2.1.0` **ya publicados/generados** (APK y AAB) usan **`minSdk = 30` (Android 11+)**.
 - **Código actual (post-`v2.1.0`, próxima versión):** `minSdk` bajado a **`29` (Android 10+)** con ramas de compatibilidad en `MainActivity` y `CameraRescueTileService`, scripts locales portables vía `scripts/common.ps1` (`JAVA_HOME` / `ANDROID_HOME`), `dist/` en `.gitignore` y portada estática `docs/index.html` para la raíz de GitHub Pages. El soporte de Android 10 llegará con la próxima versión.
 - **Título público:** `Rescue Cam: Sensor Recovery` (`27` chars, nombre corto `Rescue Cam`)
 - **Rama principal:** `main` (sincronizada con `origin/main` y tag `v2.1.0`)
 - **Último commit de código/documentación previo al handoff:** `5a285dc`
 - **Tag de lanzamiento:** `v2.1.0`
 - **Artefacto APK local verificado:** `dist/camera-rescue-v2.1.0.apk` (`111,734` bytes, firmado v1+v2+v3 con `apksigner`, `aapt2 dump badging` verificado: `io.github.benedetto597.rescuecam`, `versionCode=7`, `versionName=2.1.0`, `targetSdkVersion=36`, 0 permisos prohibidos)
-- **GitHub Pages (Portada y Política de Privacidad):** Habilitado en `main` (`/docs`), sirviendo `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`), más la portada estática bilingüe `docs/index.html` para la raíz del sitio.
+- **GitHub Pages (Portada y Política de Privacidad):** Habilitado en `main` (`/docs`), sirviendo `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`), La portada `docs/index.html` para la raíz del sitio se publica cuando llegue a `main`.
 - **Firma Play Store y Secretos CI:** Upload Keystore externa generada fuera del repositorio (alias `rescue-cam-upload`, huella pública SHA-256 `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`) y 4 GitHub Secrets configurados y verificados (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Cero contraseñas, contenido de keystore ni rutas privadas en Git.
 - **Artefacto Play Store AAB (`v2.1.0`):** `.github/workflows/build-play-aab.yml` ejecutado en verde (run `46216223703`); artefacto `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) descargado externamente fuera del repositorio y verificado localmente con `jarsigner -verify` (`"jar verified."`) + `keytool -printcert`.
 - **Activos y Listing Kit de Play Store (`docs/`):** `docs/play-store-listing-kit.md`, `docs/play-store-assets/icon-512x512.png` (`512x512` PNG RGBA, `33,854` bytes) y `docs/play-store-assets/feature-graphic-1024x500.png` (`1024x500` PNG RGBA, `324,808` bytes), validados con `scripts/generate-play-assets.py --validate-only`.

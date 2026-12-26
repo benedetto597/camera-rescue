@@ -24,6 +24,7 @@ public final class RescuePreferences {
     private static final String KEY_VIEWER_TIMER_SECONDS = "viewer_timer_seconds";
     private static final String KEY_VIEWER_FLASH_MODE = "viewer_flash_mode";
     private static final String KEY_VIEWER_PREFERRED_APERTURE = "viewer_preferred_aperture";
+    private static final String KEY_LAST_SCAN_JSON = "last_scan_json";
     private static final String DEFAULT_QUICK_TILE_LABEL = "Trasera Pro";
 
     private RescuePreferences() {
@@ -208,6 +209,40 @@ public final class RescuePreferences {
                 flashMode,
                 aperture
         );
+    }
+
+    /**
+     * Guarda el JSON del último diagnóstico realizado; nulo o vacío borra la clave.
+     */
+    public static void saveLastScanJson(Context context, String json) {
+        if (context == null) {
+            return;
+        }
+        if (json == null || json.trim().isEmpty()) {
+            prefs(context)
+                    .edit()
+                    .remove(KEY_LAST_SCAN_JSON)
+                    .apply();
+            return;
+        }
+        prefs(context)
+                .edit()
+                .putString(KEY_LAST_SCAN_JSON, json)
+                .apply();
+    }
+
+    /**
+     * Carga el JSON del último diagnóstico guardado, o {@code null} si no existe.
+     */
+    public static String loadLastScanJson(Context context) {
+        if (context == null) {
+            return null;
+        }
+        String json = prefs(context).getString(KEY_LAST_SCAN_JSON, null);
+        if (json == null || json.trim().isEmpty()) {
+            return null;
+        }
+        return json;
     }
 
     private static <E extends Enum<E>> E parseEnumOrDefault(String raw, Class<E> enumClass, E fallback) {

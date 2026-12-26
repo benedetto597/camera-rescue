@@ -108,7 +108,7 @@ flowchart TD
 **Prerequisites:** JDK 17+ (`JAVA_HOME`), Android SDK (`ANDROID_HOME`, `platforms;android-36`, `build-tools;36.0.0`), and Gradle 8.11.1 (this repository does not check in `gradlew`).
 
 ```bash
-# Run all 11 pure-Java unit test suites (Linux / macOS / Git Bash)
+# Run all pure-Java unit test suites (Linux / macOS / Git Bash)
 bash scripts/test.sh
 
 # Lint and build a debug APK with Gradle
@@ -116,7 +116,7 @@ gradle lintRelease assembleDebug --no-daemon
 ```
 
 ```powershell
-# Windows: run all 11 pure-Java unit test suites
+# Windows: run all pure-Java unit test suites
 powershell -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 
 # Windows: direct SDK CLI build -> dist\camera-rescue-v2.2.0.apk

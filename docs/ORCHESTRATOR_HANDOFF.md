@@ -4,15 +4,16 @@
 
 ## 1. Estado Actual Verificado
 
-- **Orientación del proyecto:** Rescue Cam dejó Google Play y pasa a ser una app gratuita de código abierto distribuida como APK en GitHub Releases (actualizable con Obtainium), sin tiendas de pago. F-Droid se solicitará desde `2027-05-12` y el soporte español/inglés llegará en `v2.3.0`.
+- **Orientación del proyecto:** Rescue Cam ya no se publicará en Google Play (nunca llegó a estar disponible ahí) y pasa a ser una app gratuita de código abierto distribuida como APK en GitHub Releases (actualizable con Obtainium), sin tiendas de pago. F-Droid se solicitará desde `2027-05-12` y el soporte español/inglés llegará en `v2.3.0`.
 - **Última versión publicada:** `v2.1.0` (`versionCode = 7`, `minSdk = 30` / Android 11+). La APK publicada en GitHub Releases se firmó con una clave temporal (`[CI-EPHEMERAL-SIGN]`) que ya no existe; por eso, quien tenga `v2.1.0` deberá exportar su perfil, desinstalar e instalar `v2.2.0` una sola vez.
 - **Versión en preparación (sin etiquetar ni publicar):** `v2.2.0` (`versionCode = 8`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `minSdk = 29` / Android 10+, `targetSdk = 36`, `compileSdk = 36`).
 - **Título público:** `Rescue Cam: Sensor Recovery` (nombre corto `Rescue Cam`).
-- **Tareas 1, 2, 3 y 6 del plan `v2.2.0` aplicadas en rama:**
-  - `scripts/test.sh` y `scripts/test-local.ps1` descubren automáticamente las 14 fuentes Java puras y ejecutan las 11 suites unitarias (`PrivacyPolicyGuardTest` incluida).
+- **Tareas 1, 2, 3, 4 y 6 del plan `v2.2.0` aplicadas en la rama `feat/open-source-2.2.0`:**
+  - `scripts/test.sh` y `scripts/test-local.ps1` descubren automáticamente las fuentes Java puras y ejecutan todas las suites unitarias (`PrivacyPolicyGuardTest` incluida).
   - `.github/workflows/ci.yml` ejecuta pruebas unitarias, `gradle lintRelease` y `assembleDebug` en `pull_request`, `push` a `main` y `workflow_dispatch`.
   - `.github/workflows/release-apk.yml` compila con Gradle 8.11.1, exige los 4 secretos de firma mediante `scripts/require-signing-env.sh`, elimina claves temporales, verifica la APK con `scripts/verify-apk.sh` contra `app/signing-certificate.sha256` y exige `docs/releases/v<versión>.md` para publicar con etiqueta `v*`.
   - Retiro de Google Play completado: eliminados los flujos, scripts, guías de tienda y el bloque `bundle` de Gradle; `PlayStoreCompliancePolicy` renombrado a `PrivacyPolicyGuard` (sin regla de 30 caracteres); icono y gráfico movidos a `fastlane/metadata/android/en-US/images/` (`icon.png` y `featureGraphic.png`).
+  - Apoyo al proyecto: `ProjectLinks`, `ExternalLinkOpener`, `docs/support.html` (redirige a `/apoyar`) y texto en `docs/privacy-policy.html`. Falta la fila visible en la app (Tarea 4B).
   - Notas de lanzamiento creadas en [`docs/releases/v2.2.0.md`](releases/v2.2.0.md) y documentación actualizada (`README.md`, `SECURITY.md`, `docs/ROADMAP.md`, `docs/architecture.md`).
 - **Firma permanente y secretos CI:** huella pública SHA-256 en [`app/signing-certificate.sha256`](../app/signing-certificate.sha256) (`F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`) y 4 GitHub Secrets configurados (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Cero contraseñas, contenido de keystore ni rutas privadas en Git.
 - **GitHub Pages:** habilitado en `main` (`/docs`), sirviendo `docs/index.html` (`https://benedetto597.github.io/camera-rescue/`) y `docs/privacy-policy.html` (`https://benedetto597.github.io/camera-rescue/privacy-policy.html`).
@@ -58,7 +59,7 @@
 
 ## 4. Próximos Pasos
 
-1. **Página `/apoyar` en producción (`bscode-gifts`) e integración de apoyo (Tarea 4):** desplegar `/apoyar` y luego crear `ProjectLinks`, `ExternalLinkOpener`, `docs/support.html` y la actualización de `docs/privacy-policy.html`.
+1. **Página `/apoyar` en producción (`bscode-gifts`):** está lista en la rama `feat/apoyar`; hay que desplegarla antes de unir esta rama, porque `docs/support.html` lleva a ella.
 2. **Rediseño de la interfaz pendiente de aprobación (Tareas 4A y 4B):** esperar la aprobación de Edgar sobre [`docs/superpowers/specs/2026-12-26-rediseno-interfaz-design.md`](superpowers/specs/2026-12-26-rediseno-interfaz-design.md) antes de implementar `LensNames`, `HomeState` y las pantallas nuevas.
 3. **Candidata en Galaxy S23+ (Tarea 7):** confirmar con Edgar dos copias de seguridad de la clave de firma, retirar `dist/camera-rescue-v2.1.0.apk` con su permiso, unir el PR con `ci.yml` en verde, lanzar `release-apk.yml` a mano (`workflow_dispatch`), verificar con `scripts/verify-apk.sh` y probar la APK candidata en el S23+ (`SM-S916U1`).
 4. **Etiqueta `v2.2.0` (solo con permiso de Edgar):** crear y subir únicamente la etiqueta `v2.2.0` (nunca `git push --tags`), verificar el Release con `scripts/verify-apk.sh` y comprobar la actualización encima de la candidata sin desinstalar.

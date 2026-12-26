@@ -40,7 +40,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Actividad principal de Rescue Cam: Sensor Recovery (v2.1.0).
+ * Actividad principal de Rescue Cam: Sensor Recovery (v2.2.0).
  *
  * Incluye:
  * 1. Motor de diagnóstico heurístico de modelos Samsung (SamsungModelDatabase) y detección de One UI.

@@ -1,7 +1,7 @@
-# Arquitectura de Software — Rescue Cam: Sensor Recovery (`io.github.benedetto597.rescuecam` · `v2.1.0`)
+# Arquitectura de Software — Rescue Cam: Sensor Recovery (`io.github.benedetto597.rescuecam` · `v2.2.0`)
 
 **Repositorio Oficial:** `https://github.com/benedetto597/camera-rescue`  
-**Namespace Java interno:** `com.s23plus.camera` · **Application ID público:** `io.github.benedetto597.rescuecam` · **`targetSdk = 36` / `minSdk = 29`** *(código actual para la próxima versión; la `v2.1.0` publicada usa `minSdk = 30`)*
+**Namespace Java interno:** `com.s23plus.camera` · **Application ID público:** `io.github.benedetto597.rescuecam` · **`targetSdk = 36` / `minSdk = 29`** *(Android 10+ desde la `v2.2.0`; la `v2.1.0` requiere Android 11+ / `minSdk = 30`)*
 
 ---
 
@@ -59,7 +59,7 @@ flowchart TD
 | [`DynamicUiBuilder.java`](../app/src/main/java/com/s23plus/camera/DynamicUiBuilder.java) | Motor puro que genera tarjetas traseras (incluyendo `REAR_QR_DIRECT` sin accesibilidad), lista frontal activa, lista unificada de sensores públicos operativos para el visor (`getSelectablePublicViewerSensors`) y atajos dinámicos. |
 | [`RescuePreferences.java`](../app/src/main/java/com/s23plus/camera/RescuePreferences.java) | Persistencia local en `SharedPreferences` (`camera_rescue_prefs`) para sensores seleccionados, acción del Quick Settings Tile, pasos del Asistente One UI y preferencias del visor universal. |
 | [`RescueShortcutManager.java`](../app/src/main/java/com/s23plus/camera/RescueShortcutManager.java) | Publicación de App Shortcuts dinámicos (hasta 4) y solicitud de atajos fijados vía `ShortcutManager`. |
-| [`CameraRescueTileService.java`](../app/src/main/java/com/s23plus/camera/CameraRescueTileService.java) | Servicio de Quick Settings Tile (`Rescue Cam`) compatible con Android 10–16+ en el código actual (usa `PendingIntent` en API 34+ y fallback heredado en API 29–33; `v2.1.0` publicada compila con `minSdk = 30`). |
+| [`CameraRescueTileService.java`](../app/src/main/java/com/s23plus/camera/CameraRescueTileService.java) | Servicio de Quick Settings Tile (`Rescue Cam`) compatible con Android 10–16+ desde la `v2.2.0` (usa `PendingIntent` en API 34+ y fallback heredado en API 29–33; la `v2.1.0` requiere Android 11+ / `minSdk = 30`). |
 | [`UniversalCameraController.java`](../app/src/main/java/com/s23plus/camera/UniversalCameraController.java) | Controlador unificado `Camera2` + `MediaRecorder` para sensores frontales y traseros públicos operativos con zoom, EV, flash/linterna, apertura variable `LENS_APERTURE`, foto JPEG y video MP4 transaccional. |
 | [`ViewfinderGridOverlay.java`](../app/src/main/java/com/s23plus/camera/ViewfinderGridOverlay.java) | Superposición ligera de guías de encuadre (`OFF`, `RULE_OF_THIRDS` 3x3 y `CROSSHAIR`) sin asignaciones en `onDraw`. |
 | [`MediaStoreSaver.java`](../app/src/main/java/com/s23plus/camera/MediaStoreSaver.java) | Persistencia transaccional en `MediaStore` con `IS_PENDING`: fotografías JPEG en `Pictures/RescueCam` y sesiones de video MP4 (`PendingVideoSession`) en `Movies/RescueCam`. |

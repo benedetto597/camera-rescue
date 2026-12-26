@@ -121,7 +121,7 @@ flowchart TD
 | Layer | Technology |
 | --- | --- |
 | Language | Java 17 (`sourceCompatibility` & `targetCompatibility = 17`) |
-| Platform & SDK | Android SDK (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 29` in current source; published `v2.1.0` APK/AAB uses `minSdk = 30`), zero third-party dependencies (`android.useAndroidX=false`) |
+| Platform & SDK | Android SDK (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 29` / Android 10+ starting in `v2.2.0`; `v2.1.0` requires `minSdk = 30` / Android 11+), zero third-party dependencies (`android.useAndroidX=false`) |
 | Camera & Media | `android.hardware.camera2`, `MediaRecorder`, `ImageReader`, `TextureView`, `MediaStore` (`IS_PENDING`), Storage Access Framework (SAF) |
 | System Integration | `TileService` (Quick Settings), `ShortcutManager` (App Shortcuts), Samsung Camera & One UI Settings Intents |
 | Build & Packaging | Gradle 8.11.1 + Android Gradle Plugin 8.9.1 (Kotlin DSL), R8/ProGuard shrinking, SDK CLI scripts (`aapt2`, `d8`, `zipalign`, `apksigner`) |
@@ -132,17 +132,17 @@ flowchart TD
 
 ### Prerequisites
 
-- **To install:** The currently published `v2.1.0` APK/AAB requires **Android 11+ (API 30+)**. Support for **Android 10+ (API 29+)** is implemented in the current source tree and will ship with the next release.
+- **To install:** **Android 10+ (API 29+)** starting in `v2.2.0`; `v2.1.0` requires **Android 11+ (API 30+)**.
 - **To build from source:** JDK 17+ (`JAVA_HOME`; Gradle `8.11.1` requires JDK 17–23), Android SDK (`ANDROID_HOME` or `ANDROID_SDK_ROOT`, defaulting on Windows to `%LOCALAPPDATA%\Android\Sdk`, with `platforms;android-36` and `build-tools;36.0.0`), and Gradle `8.11.1+` (this repository does not check in a `gradlew` wrapper).
 
 ### Option 1: Install from GitHub Releases APK
 
-1. Download the latest `camera-rescue-v*.apk` (and optional `.sha256` checksum) from [GitHub Releases](https://github.com/benedetto597/camera-rescue/releases).
+1. Download `camera-rescue-vX.Y.Z.apk` (and optional `.sha256` checksum) from [GitHub Releases](https://github.com/benedetto597/camera-rescue/releases), where `X.Y.Z` is the downloaded version.
 2. Verify the checksum and install on your device via ADB (or open the APK directly on the phone):
 
 ```bash
-sha256sum -c camera-rescue-v2.1.0.apk.sha256
-adb install -r camera-rescue-v2.1.0.apk
+sha256sum -c camera-rescue-vX.Y.Z.apk.sha256
+adb install -r camera-rescue-vX.Y.Z.apk
 ```
 
 ### Option 2: Build from source with Gradle
@@ -170,9 +170,9 @@ jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.a
 On Windows, the repository also provides self-contained SDK CLI scripts that resolve tools from `JAVA_HOME` (or `PATH`) and `ANDROID_HOME` / `ANDROID_SDK_ROOT` (or `%LOCALAPPDATA%\Android\Sdk`), run all unit tests, compile/align/sign the APK (or Gradle AAB), and verify `apksigner` + `aapt2 dump badging`:
 
 ```powershell
-# Build, sign, and verify APK -> dist\camera-rescue-v2.1.0.apk
+# Build, sign, and verify APK -> dist\camera-rescue-v2.2.0.apk
 powershell -ExecutionPolicy Bypass -File .\scripts\build-local.ps1
-adb install -r .\dist\camera-rescue-v2.1.0.apk
+adb install -r .\dist\camera-rescue-v2.2.0.apk
 
 # Build and verify a signed release AAB -> app\build\outputs\bundle\release\app-release.aab
 powershell -ExecutionPolicy Bypass -File .\scripts\build-aab-local.ps1
@@ -243,7 +243,7 @@ camera-rescue/
 │   ├── play-store-readiness.md  # ADR, Data Safety matrix, API 36 compliance, and signing runbook
 │   ├── privacy-policy.html      # Static bilingual privacy policy (served on GitHub Pages)
 │   ├── play-store-assets/       # Verified store icon (512x512) and feature graphic (1024x500)
-│   └── ROADMAP.md               # Version milestones (v1.0.1 -> v2.1.0) and Galaxy compatibility matrix
+│   └── ROADMAP.md               # Version milestones (v1.0.1 -> v2.2.0) and Galaxy compatibility matrix
 ├── scripts/
 │   ├── common.ps1               # Shared JAVA_HOME and ANDROID_HOME / ANDROID_SDK_ROOT resolvers
 │   ├── test-local.ps1           # Compiles and runs all 11 pure-Java test suites locally
@@ -256,7 +256,7 @@ camera-rescue/
 
 ## Roadmap
 
-- Capture real-device phone screenshots across Android 11–16 devices for the published `v2.1.0` Closed Testing track (and publish the next release extending support to Android 10 / API 29).
+- Capture real-device phone screenshots for the Play Store Closed Testing track (Android 10+ starting in `v2.2.0`; `v2.1.0` requires Android 11+).
 - Expand hardware-verified `SamsungModelDatabase` profiles from community `.json` diagnostic exports across additional Galaxy A, S, and Z generations.
 - Add optional localized UI strings (English / Spanish) alongside the existing bilingual privacy policy.
 

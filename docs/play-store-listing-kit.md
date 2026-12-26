@@ -1,6 +1,6 @@
-# Google Play Store Listing Kit — Rescue Cam: Sensor Recovery (`v2.1.0`)
+# Google Play Store Listing Kit — Rescue Cam: Sensor Recovery (`v2.2.0`)
 
-Documento maestro listo para copiar y pegar en **Google Play Console** para la liberación `v2.1.0` (`versionCode = 7`). Todos los textos, permisos, rutas y avisos legales están alineados con [CameraConfig.java](../app/src/main/java/com/s23plus/camera/CameraConfig.java), [PlayStoreCompliancePolicy.java](../app/src/main/java/com/s23plus/camera/PlayStoreCompliancePolicy.java), [play-store-readiness.md](play-store-readiness.md) y [privacy-policy.html](privacy-policy.html).
+Documento maestro listo para copiar y pegar en **Google Play Console** para la versión `v2.2.0` (`versionCode = 8`, `minSdk = 29`; AAB `v2.2.0` pendiente de generar). Todos los textos, permisos, rutas y avisos legales están alineados con [CameraConfig.java](../app/src/main/java/com/s23plus/camera/CameraConfig.java), [PlayStoreCompliancePolicy.java](../app/src/main/java/com/s23plus/camera/PlayStoreCompliancePolicy.java), [play-store-readiness.md](play-store-readiness.md) y [privacy-policy.html](privacy-policy.html).
 
 ---
 
@@ -9,8 +9,8 @@ Documento maestro listo para copiar y pegar en **Google Play Console** para la l
 | Atributo / Campo | Valor | Estado |
 | --- | --- | --- |
 | **Package / `applicationId`** | `io.github.benedetto597.rescuecam` | Verificado |
-| **Versión / `versionCode`** | `2.1.0` (`7`) | Verificado |
-| **SDK (`minSdk` / `targetSdk`)** | `30` (Android 11) en el AAB `v2.1.0` ya generado (`29` / Android 10 en el código actual para la próxima versión) / `36` (Android 16) | Verificado |
+| **Versión / `versionCode`** | `2.2.0` (`8`) | Preparada (AAB pendiente de generar) |
+| **SDK (`minSdk` / `targetSdk`)** | `29` (Android 10+ desde la `v2.2.0`; la `v2.1.0` requiere Android 11+ / `minSdk = 30`) / `36` (Android 16) | Verificado en código |
 | **Política de Privacidad** | `https://benedetto597.github.io/camera-rescue/privacy-policy.html` | HTTPS |
 | **Activos gráficos locales** | `docs/play-store-assets/icon-512x512.png` · `docs/play-store-assets/feature-graphic-1024x500.png` | Disponibles |
 | **Nombre de la app (`es` / `en`)** | `27 / 30` caracteres | Cumple (`<= 30`) |
@@ -18,8 +18,10 @@ Documento maestro listo para copiar y pegar en **Google Play Console** para la l
 | **Descripción breve (`en-US`)** | `76 / 80` caracteres | Cumple (`<= 80`) |
 | **Descripción completa (`es-419` / `es-ES`)** | `2945 / 4000` caracteres | Cumple (`<= 4000`) |
 | **Descripción completa (`en-US`)** | `2714 / 4000` caracteres | Cumple (`<= 4000`) |
-| **Notas de lanzamiento `v2.1.0` (`es`)** | `412 / 500` caracteres | Cumple (`<= 500`) |
-| **Notas de lanzamiento `v2.1.0` (`en`)** | `392 / 500` caracteres | Cumple (`<= 500`) |
+| **Novedades `v2.2.0` (`es`)** | `229 / 500` caracteres | Cumple (`<= 500`) |
+| **Novedades `v2.2.0` (`en`)** | `220 / 500` caracteres | Cumple (`<= 500`) |
+| **Notas de lanzamiento históricas `v2.1.0` (`es`)** | `412 / 500` caracteres | Cumple (`<= 500`) |
+| **Notas de lanzamiento históricas `v2.1.0` (`en`)** | `392 / 500` caracteres | Cumple (`<= 500`) |
 
 ---
 
@@ -73,9 +75,20 @@ Rescue Cam es una herramienta de utilidad independiente. No está afiliada, auto
 ```
 <!-- END:full_es -->
 
-### 1.4 Notas de lanzamiento / What's new — `v2.1.0` (máx. 500 caracteres)
+### 1.4 Novedades 2.2.0 / What's new — `v2.2.0` (máx. 500 caracteres)
 
 <!-- BEGIN:whatsnew_es -->
+```text
+Novedades de v2.2.0:
+• Ahora se puede instalar en Android 10 (antes requería Android 11).
+• Sin cambios en privacidad: 100% offline, sin permiso INTERNET ni AccessibilityService.
+• Mejoras internas de compilación y documentación.
+```
+<!-- END:whatsnew_es -->
+
+### 1.5 Notas de lanzamiento históricas — `v2.1.0` (máx. 500 caracteres)
+
+<!-- BEGIN:whatsnew_210_es -->
 ```text
 Novedades de v2.1.0:
 • Nueva arquitectura cero-accesibilidad: elimina AccessibilityService e incorpora Escáner QR 1x directo sin superposiciones.
@@ -83,7 +96,7 @@ Novedades de v2.1.0:
 • Guardado neutral en Pictures/RescueCam y Movies/RescueCam.
 • Tarjeta y diálogo offline de Privacidad, Seguridad de Datos y Aviso Legal, más optimización R8.
 ```
-<!-- END:whatsnew_es -->
+<!-- END:whatsnew_210_es -->
 
 ---
 
@@ -137,9 +150,20 @@ Rescue Cam: Sensor Recovery is an independent utility tool. It is not affiliated
 ```
 <!-- END:full_en -->
 
-### 2.4 Release notes / What's new — `v2.1.0` (max. 500 characters)
+### 2.4 What's new — `v2.2.0` (max. 500 characters)
 
 <!-- BEGIN:whatsnew_en -->
+```text
+What's new in v2.2.0:
+• Now installable on Android 10 (previously required Android 11).
+• Privacy unchanged: 100% offline, no INTERNET permission, no AccessibilityService.
+• Internal build and documentation improvements.
+```
+<!-- END:whatsnew_en -->
+
+### 2.5 Historical release notes — `v2.1.0` (max. 500 characters)
+
+<!-- BEGIN:whatsnew_210_en -->
 ```text
 What's new in v2.1.0:
 • Zero-accessibility architecture: removed AccessibilityService and added direct 1x QR Scanner launch without screen overlays.
@@ -147,13 +171,13 @@ What's new in v2.1.0:
 • Neutral MediaStore paths in Pictures/RescueCam and Movies/RescueCam.
 • Built-in offline Privacy & Legal dialog plus R8 release optimization.
 ```
-<!-- END:whatsnew_en -->
+<!-- END:whatsnew_210_en -->
 
 ---
 
 ## 3. Matriz Paso a Paso: Formularios de App Content y Store Settings en Play Console
 
-Sigue esta matriz en **Google Play Console -> Policy and programs -> App content** y **Grow -> Store presence -> Store settings** para asegurar consistencia total con el `.aab` de `v2.1.0`.
+Sigue esta matriz en **Google Play Console -> Policy and programs -> App content** y **Grow -> Store presence -> Store settings** para asegurar consistencia total con el `.aab` de `v2.2.0` (pendiente de generar) o con el `.aab` histórico de `v2.1.0`.
 
 ### 3.1 Resumen de Formularios de App Content
 
@@ -212,7 +236,7 @@ Rescue Cam: Sensor Recovery is a 100% offline hardware diagnostic and Camera2 ut
 ### 4.2 Plantilla Corta de Invitación (Español — WhatsApp / Telegram / Email)
 
 ```text
-¡Hola! Te invito a probar la beta cerrada de Rescue Cam: Sensor Recovery (v2.1.0), una utilidad Android 100% offline para diagnosticar sensores Camera2 y mantener operativa la cámara cuando falla un lente secundario.
+¡Hola! Te invito a probar la beta cerrada de Rescue Cam: Sensor Recovery, una utilidad Android 100% offline para diagnosticar sensores Camera2 y mantener operativa la cámara cuando falla un lente secundario.
 
 Pasos rápidos (toma 3 minutos):
 1. Únete al programa de prueba aquí: [PEGAR_LINK_OPT_IN_PLAY_CONSOLE]
@@ -225,7 +249,7 @@ La app no tiene anuncios, no usa internet ni recopila datos. Si encuentras algo 
 ### 4.3 Short Invitation Template (English — WhatsApp / Telegram / Email)
 
 ```text
-Hi! You're invited to the Closed Testing beta of Rescue Cam: Sensor Recovery (v2.1.0), a 100% offline Android utility for Camera2 sensor diagnostics and keeping working camera lenses usable when a secondary lens fails.
+Hi! You're invited to the Closed Testing beta of Rescue Cam: Sensor Recovery, a 100% offline Android utility for Camera2 sensor diagnostics and keeping working camera lenses usable when a secondary lens fails.
 
 Quick steps (takes 3 minutes):
 1. Join the test program here: [PASTE_PLAY_CONSOLE_OPT_IN_LINK]

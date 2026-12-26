@@ -2,7 +2,7 @@
 
 > **Aviso de Independencia:** *Rescue Cam: Sensor Recovery (`io.github.benedetto597.rescuecam`) es una herramienta de utilidad independiente sin afiliación ni respaldo de Samsung Electronics Co., Ltd.*
 
-## 1. Principios de Diseño Seguro (`v2.1.0`)
+## 1. Principios de Diseño Seguro (`v2.2.0`)
 
 `Rescue Cam: Sensor Recovery` está diseñada bajo los principios de **Mínimo Privilegio**, **Arquitectura Cero-Accesibilidad** y **Privacidad por Diseño**:
 

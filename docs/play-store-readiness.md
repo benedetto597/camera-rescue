@@ -1,6 +1,6 @@
-# Google Play Store Technical Readiness Guide (`v2.1.0`)
+# Google Play Store Technical Readiness Guide (`v2.2.0`)
 
-This document describes the technical compliance architecture, Data Safety declarations, Android 16 (API 36) target configuration, and secure release signing/AAB build workflow for **Rescue Cam: Sensor Recovery** (`v2.1.0`, `versionCode = 7`).
+This document describes the technical compliance architecture, Data Safety declarations, Android 16 (API 36) target configuration, and secure release signing/AAB build workflow for **Rescue Cam: Sensor Recovery** (`v2.2.0`, `versionCode = 8`).
 
 ---
 
@@ -12,7 +12,7 @@ This document describes the technical compliance architecture, Data Safety decla
 | **Short Launcher Label** | `Rescue Cam` | Defined in `CameraConfig.APP_SHORT_NAME` & `AndroidManifest.xml` |
 | **Public `applicationId`** | `io.github.benedetto597.rescuecam` | Reverse-DNS lowercase, no protected brand segments |
 | **Internal Java `namespace`** | `com.s23plus.camera` | Preserved for `.json` diagnostic profile & internal action backward compatibility |
-| **Version** | `2.1.0` (`versionCode = 7`) | Synchronized across `CameraConfig`, `app/build.gradle.kts`, and build scripts |
+| **Version** | `2.2.0` (`versionCode = 8`) | Synchronized across `CameraConfig`, `app/build.gradle.kts`, `scripts/build-local.ps1`, and `.github/workflows/release-apk.yml` |
 | **Adaptive Launcher Icon** | `res/mipmap-anydpi-v26/ic_launcher*.xml` | Vector lens + medical rescue cross (`ic_launcher_foreground.xml` / `ic_launcher_background.xml`), trademark-free |
 | **MediaStore Paths** | `Pictures/RescueCam` · `Movies/RescueCam` | Neutral output directories without legacy device/brand strings |
 
@@ -70,7 +70,7 @@ Instead of accessibility overlays, rear camera isolation and local capture opera
 ## 4. API 36 (Android 16) Technical Compliance
 
 Configured in `app/build.gradle.kts` and `MainActivity.java`:
-- **SDK Levels**: `compileSdk = 36`, `targetSdk = 36`, `minSdk = 29` in the current source tree (the already-published `v2.1.0` APK and AAB were built with `minSdk = 30` / Android 11+; Android 10 / API 29 support will ship with the next release).
+- **SDK Levels**: `compileSdk = 36`, `targetSdk = 36`, `minSdk = 29` (**Android 10+ starting in `v2.2.0`; `v2.1.0` requires Android 11+ / `minSdk = 30`**).
 - **Edge-to-Edge (`WindowInsets`)**: `MainActivity` registers `setOnApplyWindowInsetsListener` consuming `WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()` on API 30+ (with `getSystemWindowInset*` fallback on API 29) so content avoids status bar, navigation bar, and display cutout overlap on Android 15/16 edge-to-edge enforcement.
 - **Adaptive Resizing & Large Screens**: `MainActivity` declares `android:resizeableActivity="true"` and `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"` with **no** `android:screenOrientation="portrait"` lock, satisfying Android 16 adaptive layout expectations on foldables/tablets.
 - **R8 Shrinking & Resource Optimization**: `release` build type enables `isMinifyEnabled = true` and `isShrinkResources = true` with `app/proguard-rules.pro` keeping `MainActivity`, `CameraRescueTileService`, and enum names serialized by `DiagnosticProfileCodec` / `RescuePreferences`.
@@ -129,30 +129,33 @@ jarsigner -verify -verbose -certs app\build\outputs\bundle\release\app-release.a
 
 Verify a signed APK built by `scripts/build-local.ps1`:
 ```powershell
-java -jar <sdk>\build-tools\36.0.0\lib\apksigner.jar verify --print-certs dist\camera-rescue-v2.1.0.apk
-<sdk>\build-tools\36.0.0\aapt2.exe dump badging dist\camera-rescue-v2.1.0.apk
+java -jar <sdk>\build-tools\36.0.0\lib\apksigner.jar verify --print-certs dist\camera-rescue-v2.2.0.apk
+<sdk>\build-tools\36.0.0\aapt2.exe dump badging dist\camera-rescue-v2.2.0.apk
 ```
 Confirm `aapt2 dump badging` prints:
 - `name='io.github.benedetto597.rescuecam'`
-- `versionCode='7'`
-- `versionName='2.1.0'`
+- `versionCode='8'`
+- `versionName='2.2.0'`
+- `minSdkVersion:'29'` (or `sdkVersion:'29'`)
 - `targetSdkVersion:'36'`
 - `application-label:'Rescue Cam: Sensor Recovery'`
 - Zero occurrences of `android.permission.INTERNET` or `BIND_ACCESSIBILITY_SERVICE`.
 
-### Verified Release Signing & AAB Status (`v2.1.0`)
+### Verified Release Signing & Historical AAB Status (`v2.1.0`)
 - **External Upload Keystore**: Created outside the repository with alias `rescue-cam-upload` (public certificate SHA-256 fingerprint: `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`). No passwords, keystore contents, or private host paths are stored in Git.
 - **GitHub Actions Secrets**: All 4 required secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) are configured and verified.
-- **Signed AAB Workflow (`v2.1.0`)**: `.github/workflows/build-play-aab.yml` passed (run `46216223703`, `$0`-cost `workflow_dispatch` trigger, Node.js 24 action runtimes). Artifact `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was downloaded outside the repository and verified locally with `jarsigner -verify` (`jar verified.`) and `keytool -printcert`.
+- **Historical Signed AAB Workflow (`v2.1.0`, `versionCode = 7`, `minSdk = 30`)**: `.github/workflows/build-play-aab.yml` passed (run `46216223703`, `$0`-cost `workflow_dispatch` trigger, Node.js 24 action runtimes). Artifact `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was downloaded outside the repository and verified locally with `jarsigner -verify` (`jar verified.`) and `keytool -printcert`.
+- **Pending `v2.2.0` AAB (`versionCode = 8`, `minSdk = 29`)**: Not yet generated or published; run `scripts/build-aab-local.ps1` or `.github/workflows/build-play-aab.yml` when ready to release `v2.2.0`.
 
 ---
 
 ## 6. Pre-Submission Technical Checklist
 
-- [x] **GitHub Pages Landing & Privacy Policy**: GitHub Pages enabled on `main` (`/docs`) serving `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`) A static bilingual landing page for the site root (`docs/index.html`) goes live once it reaches `main`.
-- [x] **Pure-Java Compliance & Unit Suites**: `scripts/test-local.ps1` passes all 11 suites (`93/93 PASS`, including `PlayStoreCompliancePolicyTest` `12/12` with cross-file `minSdk` contract verification).
-- [x] **Upload Keystore, 4 GitHub Secrets & Node 24 `$0`-Cost CI Workflows**: External Upload Keystore (`rescue-cam-upload`, SHA-256 `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`), 4 GitHub Secrets verified, and `.github/workflows/release-apk.yml` (`v*`) + `.github/workflows/build-play-aab.yml` (`workflow_dispatch`) updated to Node.js 24 actions.
-- [x] **Signed Release AAB Verified (`v2.1.0`)**: `.github/workflows/build-play-aab.yml` succeeded (run `46216223703`) and `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was verified locally with `jarsigner -verify` (`jar verified.`) + `keytool -printcert`.
+- [x] **GitHub Pages Landing & Privacy Policy**: GitHub Pages is live on `main` (`/docs`), serving both the static bilingual landing page (`docs/index.html` at `https://benedetto597.github.io/camera-rescue/`) and the Privacy Policy (`https://benedetto597.github.io/camera-rescue/privacy-policy.html`), both **HTTP 200**.
+- [x] **Pure-Java Compliance & Unit Suites**: `scripts/test-local.ps1` passes all 11 suites (`94/94 PASS`, including `PlayStoreCompliancePolicyTest` `13/13` with cross-file `minSdk` and version consistency verification).
+- [x] **Upload Keystore, 4 GitHub Secrets & Node 24 `$0`-Cost CI Workflows**: External Upload Keystore (`rescue-cam-upload`, SHA-256 `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`), 4 GitHub Secrets verified, and `.github/workflows/release-apk.yml` (`v*`, including `Check tag matches versionName`) + `.github/workflows/build-play-aab.yml` (`workflow_dispatch`) updated to Node.js 24 actions.
+- [x] **Historical Signed Release AAB Verified (`v2.1.0`)**: `.github/workflows/build-play-aab.yml` succeeded (run `46216223703`) and `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was verified locally with `jarsigner -verify` (`jar verified.`) + `keytool -printcert`.
+- [ ] **Build & Verify Signed Release AAB (`v2.2.0`)**: Generate and verify the `v2.2.0` AAB (`versionCode = 8`, `minSdk = 29`) via `scripts/build-aab-local.ps1` or `.github/workflows/build-play-aab.yml` with `jarsigner -verify` + `keytool -printcert`.
 - [x] **Play Store Listing Kit & Graphic Assets**: `docs/play-store-listing-kit.md`, `docs/play-store-assets/icon-512x512.png`, and `docs/play-store-assets/feature-graphic-1024x500.png` generated and validated (`scripts/generate-play-assets.py --validate-only`).
 - [ ] **Phone Screenshots**: Capture at least 2 real device screenshots (optionally framed via `scripts/generate-play-assets.py --screenshots <dir> --frame-screenshots`).
 - [ ] **R8 Mapping Symbolication**: Upload `mapping.txt` alongside `app-release.aab` in Play Console (from the `rescue-cam-play-aab` artifact).
@@ -160,4 +163,4 @@ Confirm `aapt2 dump badging` prints:
   - Privacy Policy URL set to `https://benedetto597.github.io/camera-rescue/privacy-policy.html`.
   - Data Safety set to **No data collected** / **No data shared**.
   - App Access declared as fully functional without login credentials (using copy/matrix from `docs/play-store-listing-kit.md`).
-- [ ] **Closed Testing Track Readiness**: Upload the already-built signed `.aab` (`v2.1.0`, `minSdk = 30`) to the Play Console **Closed testing** track, review the Pre-launch Report across Android 11–16 devices, confirm zero policy warnings, and start the 14-day continuous testing window (the next release built from current source will extend support to Android 10–16 / `minSdk = 29`).
+- [ ] **Closed Testing Track Readiness**: Upload a verified signed `.aab` (`v2.2.0` once generated for Android 10+, or the historical `v2.1.0` AAB for Android 11+) to the Play Console **Closed testing** track, review the Pre-launch Report, confirm zero policy warnings, and start the 14-day continuous testing window (Android 10+ starting in `v2.2.0`; `v2.1.0` requires Android 11+).

@@ -1,6 +1,6 @@
 name: Release APK (On Version Tag Only)
 
-# COSTO $0: Este workflow UNICAMENTE se ejecuta cuando se publica un tag de version (ej. v2.1.0).
+# COSTO $0: Este workflow UNICAMENTE se ejecuta cuando se publica un tag de version (ej. v2.2.0).
 # Los commits diarios a main o ramas de desarrollo NO consumen minutos de GitHub Actions.
 on:
   push:
@@ -19,6 +19,22 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Check tag matches versionName
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts)"
+          if [ -z "$VERSION_NAME" ] || [ "$(printf '%s\n' "$VERSION_NAME" | wc -l)" -ne 1 ]; then
+            echo "ERROR: Could not extract a unique versionName from app/build.gradle.kts" >&2
+            exit 1
+          fi
+          EXPECTED_TAG="v${VERSION_NAME}"
+          if [ "${GITHUB_REF_NAME:-}" != "$EXPECTED_TAG" ]; then
+            echo "ERROR: Tag '${GITHUB_REF_NAME:-}' does not match expected '${EXPECTED_TAG}' from app/build.gradle.kts" >&2
+            exit 1
+          fi
+          echo "Tag matches versionName: ${GITHUB_REF_NAME} == ${EXPECTED_TAG}"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -92,8 +108,8 @@ jobs:
             --custom-package com.s23plus.camera \
             --min-sdk-version 29 \
             --target-sdk-version 36 \
-            --version-code 7 \
-            --version-name "2.1.0" \
+            --version-code 8 \
+            --version-name "2.2.0" \
             -o build/apk-ci/unaligned.apk \
             --java build/apk-ci/gen \
             build/apk-ci/compiled_res/res.zip
@@ -144,8 +160,8 @@ jobs:
 
           BADGING="$("$BUILD_TOOLS/aapt2" dump badging "$FINAL_APK")"
           echo "$BADGING" | grep -qF "name='io.github.benedetto597.rescuecam'"
-          echo "$BADGING" | grep -qF "versionCode='7'"
-          echo "$BADGING" | grep -qF "versionName='2.1.0'"
+          echo "$BADGING" | grep -qF "versionCode='8'"
+          echo "$BADGING" | grep -qF "versionName='2.2.0'"
           echo "$BADGING" | grep -qF "targetSdkVersion:'36'"
           echo "$BADGING" | grep -qF "application-label:'Rescue Cam: Sensor Recovery'"
           if echo "$BADGING" | grep -qE "android\.permission\.INTERNET|BIND_ACCESSIBILITY_SERVICE"; then

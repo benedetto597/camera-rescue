@@ -31,7 +31,8 @@ public final class PlayStoreCompliancePolicyTest {
         testOfflineDataSafetySummaryInvariants();
         testWorkspaceArtifactsMeetPlayStorePolicy();
         testMinSdkConsistencyAcrossBuildFiles();
-        System.out.println("PASS: Todas las pruebas unitarias de PlayStoreCompliancePolicyTest finalizaron con exito (12/12).");
+        testVersionConsistencyAcrossBuildFiles();
+        System.out.println("PASS: Todas las pruebas unitarias de PlayStoreCompliancePolicyTest finalizaron con exito (13/13).");
     }
 
     private static PlayStoreCompliancePolicy.ManifestSnapshot validBaselineSnapshot() {
@@ -77,7 +78,7 @@ public final class PlayStoreCompliancePolicyTest {
     private static void testValidBaselineSnapshotPasses() {
         PlayStoreCompliancePolicy.ComplianceReport report =
                 PlayStoreCompliancePolicy.audit(validBaselineSnapshot());
-        assertTrue(report.compliant, "Baseline v2.1.0 debe cumplir sin violaciones: " + report.violations);
+        assertTrue(report.compliant, "Baseline " + CameraConfig.APP_VERSION + " debe cumplir sin violaciones: " + report.violations);
         assertEquals(0, report.violations.size(), "Baseline no debe tener violaciones");
         assertUnmodifiableList(report.violations, "violations debe ser inmodificable");
     }
@@ -326,10 +327,10 @@ public final class PlayStoreCompliancePolicyTest {
                 "app/build.gradle.kts debe configurar compileSdk = 36");
         assertTrue(gradle.contains("targetSdk = 36"),
                 "app/build.gradle.kts debe configurar targetSdk = 36");
-        assertTrue(gradle.contains("versionCode = 7"),
-                "app/build.gradle.kts debe configurar versionCode = 7");
-        assertTrue(gradle.contains("versionName = \"2.1.0\""),
-                "app/build.gradle.kts debe configurar versionName = \"2.1.0\"");
+        assertTrue(gradle.contains("versionCode = " + CameraConfig.APP_VERSION_CODE),
+                "app/build.gradle.kts debe configurar versionCode = " + CameraConfig.APP_VERSION_CODE);
+        assertTrue(gradle.contains("versionName = \"" + CameraConfig.APP_VERSION + "\""),
+                "app/build.gradle.kts debe configurar versionName = \"" + CameraConfig.APP_VERSION + "\"");
         assertTrue(gradle.contains("isMinifyEnabled = true"),
                 "app/build.gradle.kts debe habilitar isMinifyEnabled = true");
         assertTrue(gradle.contains("isShrinkResources = true"),
@@ -387,10 +388,92 @@ public final class PlayStoreCompliancePolicyTest {
                 "--min-api en .github/workflows/release-apk.yml debe coincidir con MIN_SUPPORTED_SDK");
     }
 
+    private static void testVersionConsistencyAcrossBuildFiles() {
+        Path repoRoot = resolveRepoRoot();
+        assertTrue(repoRoot != null, "No se pudo localizar la raiz del repositorio para validar version");
+
+        Path gradlePath = repoRoot.resolve("app/build.gradle.kts");
+        Path buildLocalPath = repoRoot.resolve("scripts/build-local.ps1");
+        Path releaseWorkflowPath = repoRoot.resolve(".github/workflows/release-apk.yml");
+
+        assertTrue(Files.exists(gradlePath), "Debe existir app/build.gradle.kts");
+        assertTrue(Files.exists(buildLocalPath), "Debe existir scripts/build-local.ps1");
+        assertTrue(Files.exists(releaseWorkflowPath), "Debe existir .github/workflows/release-apk.yml");
+
+        int expectedVersionCode = CameraConfig.APP_VERSION_CODE;
+        String expectedVersionName = CameraConfig.APP_VERSION;
+
+        String gradle = readUtf8(gradlePath);
+        int gradleVersionCode = extractSingleInt(gradle, "\\bversionCode\\s*=\\s*(\\d+)",
+                "versionCode en app/build.gradle.kts");
+        String gradleVersionName = extractSingleString(gradle, "\\bversionName\\s*=\\s*\"([^\"]+)\"",
+                "versionName en app/build.gradle.kts");
+        assertEquals(expectedVersionCode, gradleVersionCode,
+                "versionCode en app/build.gradle.kts debe coincidir con CameraConfig.APP_VERSION_CODE");
+        assertEquals(expectedVersionName, gradleVersionName,
+                "versionName en app/build.gradle.kts debe coincidir con CameraConfig.APP_VERSION");
+
+        String buildLocal = readUtf8(buildLocalPath);
+        int localAaptVersionCode = extractSingleInt(buildLocal, "--version-code\\s+(\\d+)",
+                "--version-code en scripts/build-local.ps1");
+        String localAaptVersionName = extractSingleString(buildLocal, "--version-name\\s+\"([^\"]+)\"",
+                "--version-name en scripts/build-local.ps1");
+        String localApkVersion = extractSingleString(buildLocal, "camera-rescue-v([0-9]+\\.[0-9]+\\.[0-9]+)\\.apk",
+                "nombre del APK en scripts/build-local.ps1");
+        int localBadgingVersionCode = extractSingleInt(buildLocal, "versionCode='(\\d+)'",
+                "token badging versionCode en scripts/build-local.ps1");
+        String localBadgingVersionName = extractSingleString(buildLocal, "versionName='([^']+)'",
+                "token badging versionName en scripts/build-local.ps1");
+        int localLogVersionCode = extractSingleInt(buildLocal, "versionCode=(\\d+)",
+                "mensaje versionCode en scripts/build-local.ps1");
+        String localLogVersionName = extractSingleString(buildLocal, "versionName=([0-9]+\\.[0-9]+\\.[0-9]+)",
+                "mensaje versionName en scripts/build-local.ps1");
+        assertEquals(expectedVersionCode, localAaptVersionCode,
+                "--version-code en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION_CODE");
+        assertEquals(expectedVersionName, localAaptVersionName,
+                "--version-name en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION");
+        assertEquals(expectedVersionName, localApkVersion,
+                "nombre del APK en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION");
+        assertEquals(expectedVersionCode, localBadgingVersionCode,
+                "token versionCode en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION_CODE");
+        assertEquals(expectedVersionName, localBadgingVersionName,
+                "token versionName en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION");
+        assertEquals(expectedVersionCode, localLogVersionCode,
+                "mensaje versionCode en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION_CODE");
+        assertEquals(expectedVersionName, localLogVersionName,
+                "mensaje versionName en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION");
+
+        String releaseWorkflow = readUtf8(releaseWorkflowPath);
+        int ciAaptVersionCode = extractSingleInt(releaseWorkflow, "--version-code\\s+(\\d+)",
+                "--version-code en .github/workflows/release-apk.yml");
+        String ciAaptVersionName = extractSingleString(releaseWorkflow, "--version-name\\s+\"([^\"]+)\"",
+                "--version-name en .github/workflows/release-apk.yml");
+        int ciBadgingVersionCode = extractSingleInt(releaseWorkflow, "versionCode='(\\d+)'",
+                "badging versionCode en .github/workflows/release-apk.yml");
+        String ciBadgingVersionName = extractSingleString(releaseWorkflow, "versionName='([^']+)'",
+                "badging versionName en .github/workflows/release-apk.yml");
+        assertEquals(expectedVersionCode, ciAaptVersionCode,
+                "--version-code en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION_CODE");
+        assertEquals(expectedVersionName, ciAaptVersionName,
+                "--version-name en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION");
+        assertEquals(expectedVersionCode, ciBadgingVersionCode,
+                "badging versionCode en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION_CODE");
+        assertEquals(expectedVersionName, ciBadgingVersionName,
+                "badging versionName en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION");
+    }
+
     private static int extractSingleInt(String content, String regex, String label) {
         Matcher matcher = Pattern.compile(regex).matcher(content);
         assertTrue(matcher.find(), "No se encontro " + label);
         int value = Integer.parseInt(matcher.group(1));
+        assertFalse(matcher.find(), "Se encontraron multiples coincidencias para " + label);
+        return value;
+    }
+
+    private static String extractSingleString(String content, String regex, String label) {
+        Matcher matcher = Pattern.compile(regex).matcher(content);
+        assertTrue(matcher.find(), "No se encontro " + label);
+        String value = matcher.group(1);
         assertFalse(matcher.find(), "Se encontraron multiples coincidencias para " + label);
         return value;
     }

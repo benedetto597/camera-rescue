@@ -1,6 +1,7 @@
 # Arquitectura de Software — Rescue Cam: Sensor Recovery (`io.github.benedetto597.rescuecam` · `v2.2.0`)
 
-**Repositorio Oficial:** `https://github.com/benedetto597/camera-rescue`  
+**Repositorio oficial:** `https://github.com/benedetto597/camera-rescue`  
+**Distribución:** código abierto por APK en GitHub Releases (+ Obtainium), sin tiendas de pago. F-Droid desde `2027-05-12`; español e inglés previstos en `v2.3.0`.  
 **Namespace Java interno:** `com.s23plus.camera` · **Application ID público:** `io.github.benedetto597.rescuecam` · **`targetSdk = 36` / `minSdk = 29`** *(Android 10+ desde la `v2.2.0`; la `v2.1.0` requiere Android 11+ / `minSdk = 30`)*
 
 ---
@@ -16,7 +17,7 @@ flowchart TD
     Scanner -->|DiscoveredSensor List| Selection["SensorSelectionState + RescuePreferences"]
     Selection -->|Sensores Sanos Seleccionados| Builder["DynamicUiBuilder -> RescueActionSpec & Viewer Sensors"]
     MainActivity -->|Export / Import SAF .json| Codec["DiagnosticProfileCodec (Java Puro)"]
-    MainActivity -->|Auditoría & Data Safety| Policy["PlayStoreCompliancePolicy (Java Puro)"]
+    MainActivity -->|Auditoría & Privacidad| Policy["PrivacyPolicyGuard (Java Puro)"]
 
     MainActivity -->|One UI 2..8+ & Perfil| ModeMap["ShootingModeMap + OneUiSystemBridge"]
     MainActivity -->|Pasos Persistentes| Assistant["OneUiAssistantGuide -> Settings / Side Key"]
@@ -41,8 +42,8 @@ flowchart TD
 
 | Archivo | Responsabilidad |
 | :--- | :--- |
-| [`CameraConfig.java`](../app/src/main/java/com/s23plus/camera/CameraConfig.java) | Constantes inmutables de branding (`Rescue Cam: Sensor Recovery`, `io.github.benedetto597.rescuecam`, `TRADEMARK_DISCLAIMER`, `PRIVACY_POLICY_URL`), hardware (`ID 1`, `ID 3`, `ID 56`, `ID 52`), rutas `MediaStore` (`Pictures/RescueCam`, `Movies/RescueCam`), acciones de Intent (`ACTION_LAUNCH_*`, `ACTION_OPEN_INTEGRATED_VIEWER`, `ACTION_QUICK_RECOVERY`, `SCAN_QR_CODE`), umbrales y cálculos geométricos puros. |
-| [`PlayStoreCompliancePolicy.java`](../app/src/main/java/com/s23plus/camera/PlayStoreCompliancePolicy.java) | Motor puro Java que audita título (`<= 30` chars, libre de suplantación), `applicationId` reverse-DNS neutral, `targetSdk >= 36`, `allowBackup=false`, arquitectura cero-accesibilidad, permisos mínimos permitidos, rutas de almacenamiento, URL HTTPS de privacidad, descargo legal y resumen canónico `DataSafetySummary`. |
+| [`CameraConfig.java`](../app/src/main/java/com/s23plus/camera/CameraConfig.java) | Constantes inmutables de identidad (`Rescue Cam: Sensor Recovery`, `io.github.benedetto597.rescuecam`, `TRADEMARK_DISCLAIMER`, `PRIVACY_POLICY_URL`), hardware (`ID 1`, `ID 3`, `ID 56`, `ID 52`), rutas `MediaStore` (`Pictures/RescueCam`, `Movies/RescueCam`), acciones de Intent (`ACTION_LAUNCH_*`, `ACTION_OPEN_INTEGRATED_VIEWER`, `ACTION_QUICK_RECOVERY`, `SCAN_QR_CODE`), umbrales y cálculos geométricos puros. |
+| [`PrivacyPolicyGuard.java`](../app/src/main/java/com/s23plus/camera/PrivacyPolicyGuard.java) | Guardia pura Java que audita título libre de marcas registradas ajenas, `applicationId` reverse-DNS neutral, `minSdk >= 29`, `targetSdk >= 36`, `allowBackup=false`, arquitectura cero-accesibilidad, permisos mínimos permitidos (sin `INTERNET`), rutas de almacenamiento, URL HTTPS de privacidad, descargo legal y resumen offline `buildOfflineDataSafetySummary()`. |
 | [`SamsungModelDatabase.java`](../app/src/main/java/com/s23plus/camera/SamsungModelDatabase.java) | Catálogo heurístico offline (Galaxy S9–S25, FE, Note 9–20, Z Fold/Flip 1–6 y Serie A) con perfiles de sensores, soporte nativo de Video Pro, apertura variable, riesgo de bisagra y notas técnicas. |
 | [`ShootingModeMap.java`](../app/src/main/java/com/s23plus/camera/ShootingModeMap.java) | Motor puro Java que detecta la generación de One UI (`2.x`–`8+`) y resuelve `ModeDescriptor` con variantes ordenadas de lanzamiento y respaldo (`PRO_PHOTO`, `PRO_VIDEO`, `QR_SCANNER`). |
 | [`OneUiAssistantGuide.java`](../app/src/main/java/com/s23plus/camera/OneUiAssistantGuide.java) | Lógica pura del asistente guiado de 4 pasos adaptado por modelo y One UI para fijar *Ajustes para conservar* y *Tecla/Botón lateral (doble toque)* para abrir *Rescue Cam*, con progreso y serialización determinista. |

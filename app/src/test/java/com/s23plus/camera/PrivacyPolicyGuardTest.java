@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -14,9 +13,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pruebas unitarias TDD para PlayStoreCompliancePolicy (cumplimiento Play Store v2.1.0).
+ * Pruebas unitarias TDD para PrivacyPolicyGuard (privacidad, permisos y configuración técnica).
  */
-public final class PlayStoreCompliancePolicyTest {
+public final class PrivacyPolicyGuardTest {
 
     public static void main(String[] args) {
         testPolicyConstantsAndImmutableSets();
@@ -28,24 +27,24 @@ public final class PlayStoreCompliancePolicyTest {
         testForbiddenAndUnknownPermissionsValidation();
         testPrivacyUrlAndDisclaimerValidation();
         testLegacyMediaPathsRejected();
-        testOfflineDataSafetySummaryInvariants();
-        testWorkspaceArtifactsMeetPlayStorePolicy();
+        testOfflinePrivacySummaryInvariants();
+        testWorkspaceArtifactsMeetPrivacyPolicy();
         testMinSdkConsistencyAcrossBuildFiles();
         testVersionConsistencyAcrossBuildFiles();
-        System.out.println("PASS: Todas las pruebas unitarias de PlayStoreCompliancePolicyTest finalizaron con exito (13/13).");
+        System.out.println("PASS: Todas las pruebas unitarias de PrivacyPolicyGuardTest finalizaron con exito (13/13).");
     }
 
-    private static PlayStoreCompliancePolicy.ManifestSnapshot validBaselineSnapshot() {
-        return new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID,
+    private static PrivacyPolicyGuard.ManifestSnapshot validBaselineSnapshot() {
+        return new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID,
                 CameraConfig.APP_TITLE,
-                PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK,
-                CameraConfig.TARGET_PLAY_SDK,
+                PrivacyPolicyGuard.MIN_SUPPORTED_SDK,
+                CameraConfig.TARGET_SDK,
                 CameraConfig.APP_VERSION_CODE,
                 CameraConfig.APP_VERSION,
                 false,
                 false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL,
                 CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH,
@@ -54,50 +53,49 @@ public final class PlayStoreCompliancePolicyTest {
     }
 
     private static void testPolicyConstantsAndImmutableSets() {
-        assertEquals(30, PlayStoreCompliancePolicy.MAX_PLAY_TITLE_LENGTH, "MAX_PLAY_TITLE_LENGTH debe ser 30");
-        assertEquals(36, PlayStoreCompliancePolicy.MIN_REQUIRED_PLAY_TARGET_SDK, "MIN_REQUIRED_PLAY_TARGET_SDK debe ser 36");
-        assertEquals(29, PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK, "MIN_SUPPORTED_SDK debe ser 29");
+        assertEquals(36, PrivacyPolicyGuard.MIN_TARGET_SDK, "MIN_TARGET_SDK debe ser 36");
+        assertEquals(29, PrivacyPolicyGuard.MIN_SUPPORTED_SDK, "MIN_SUPPORTED_SDK debe ser 29");
 
-        assertTrue(PlayStoreCompliancePolicy.FORBIDDEN_PERMISSIONS.contains("android.permission.INTERNET"),
+        assertTrue(PrivacyPolicyGuard.FORBIDDEN_PERMISSIONS.contains("android.permission.INTERNET"),
                 "FORBIDDEN_PERMISSIONS debe incluir INTERNET");
-        assertTrue(PlayStoreCompliancePolicy.FORBIDDEN_PERMISSIONS.contains("android.permission.BIND_ACCESSIBILITY_SERVICE"),
+        assertTrue(PrivacyPolicyGuard.FORBIDDEN_PERMISSIONS.contains("android.permission.BIND_ACCESSIBILITY_SERVICE"),
                 "FORBIDDEN_PERMISSIONS debe incluir BIND_ACCESSIBILITY_SERVICE");
-        assertTrue(PlayStoreCompliancePolicy.FORBIDDEN_PERMISSIONS.contains("android.permission.MANAGE_EXTERNAL_STORAGE"),
+        assertTrue(PrivacyPolicyGuard.FORBIDDEN_PERMISSIONS.contains("android.permission.MANAGE_EXTERNAL_STORAGE"),
                 "FORBIDDEN_PERMISSIONS debe incluir MANAGE_EXTERNAL_STORAGE");
-        assertTrue(PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS.contains("android.permission.CAMERA"),
+        assertTrue(PrivacyPolicyGuard.ALLOWED_PERMISSIONS.contains("android.permission.CAMERA"),
                 "ALLOWED_PERMISSIONS debe incluir CAMERA");
-        assertTrue(PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS.contains("android.permission.RECORD_AUDIO"),
+        assertTrue(PrivacyPolicyGuard.ALLOWED_PERMISSIONS.contains("android.permission.RECORD_AUDIO"),
                 "ALLOWED_PERMISSIONS debe incluir RECORD_AUDIO");
-        assertTrue(PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS.contains("android.permission.BIND_QUICK_SETTINGS_TILE"),
+        assertTrue(PrivacyPolicyGuard.ALLOWED_PERMISSIONS.contains("android.permission.BIND_QUICK_SETTINGS_TILE"),
                 "ALLOWED_PERMISSIONS debe incluir BIND_QUICK_SETTINGS_TILE");
 
-        assertUnmodifiableSet(PlayStoreCompliancePolicy.FORBIDDEN_PERMISSIONS, "FORBIDDEN_PERMISSIONS debe ser inmutable");
-        assertUnmodifiableSet(PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS, "ALLOWED_PERMISSIONS debe ser inmutable");
+        assertUnmodifiableSet(PrivacyPolicyGuard.FORBIDDEN_PERMISSIONS, "FORBIDDEN_PERMISSIONS debe ser inmutable");
+        assertUnmodifiableSet(PrivacyPolicyGuard.ALLOWED_PERMISSIONS, "ALLOWED_PERMISSIONS debe ser inmutable");
     }
 
     private static void testValidBaselineSnapshotPasses() {
-        PlayStoreCompliancePolicy.ComplianceReport report =
-                PlayStoreCompliancePolicy.audit(validBaselineSnapshot());
+        PrivacyPolicyGuard.ComplianceReport report =
+                PrivacyPolicyGuard.audit(validBaselineSnapshot());
         assertTrue(report.compliant, "Baseline " + CameraConfig.APP_VERSION + " debe cumplir sin violaciones: " + report.violations);
         assertEquals(0, report.violations.size(), "Baseline no debe tener violaciones");
         assertUnmodifiableList(report.violations, "violations debe ser inmodificable");
     }
 
     private static void testNullSnapshotFailsSafely() {
-        PlayStoreCompliancePolicy.ComplianceReport report = PlayStoreCompliancePolicy.audit(null);
+        PrivacyPolicyGuard.ComplianceReport report = PrivacyPolicyGuard.audit(null);
         assertFalse(report.compliant, "Snapshot null no debe ser compliant");
         assertTrue(!report.violations.isEmpty(), "Snapshot null debe reportar al menos una violacion");
     }
 
     private static void testAppTitleValidation() {
-        assertTrue(PlayStoreCompliancePolicy.validateAppTitle(CameraConfig.APP_TITLE).isEmpty(),
+        assertTrue(PrivacyPolicyGuard.validateAppTitle(CameraConfig.APP_TITLE).isEmpty(),
                 "APP_TITLE oficial debe ser valido");
-        assertFalse(PlayStoreCompliancePolicy.validateAppTitle(null).isEmpty(),
+        assertTrue(PrivacyPolicyGuard.validateAppTitle("Rescue Cam: Recuperacion de Sensores de Camara").isEmpty(),
+                "Titulo > 30 caracteres sin marcas ajenas debe ser valido");
+        assertFalse(PrivacyPolicyGuard.validateAppTitle(null).isEmpty(),
                 "Titulo null debe rechazarse");
-        assertFalse(PlayStoreCompliancePolicy.validateAppTitle("   ").isEmpty(),
+        assertFalse(PrivacyPolicyGuard.validateAppTitle("   ").isEmpty(),
                 "Titulo en blanco debe rechazarse");
-        assertFalse(PlayStoreCompliancePolicy.validateAppTitle("1234567890123456789012345678901").isEmpty(),
-                "Titulo > 30 caracteres debe rechazarse");
 
         List<String> trademarkTitles = Arrays.asList(
                 "Samsung Camera",
@@ -107,14 +105,14 @@ public final class PlayStoreCompliancePolicyTest {
                 "Official Rescue"
         );
         for (String badTitle : trademarkTitles) {
-            assertFalse(PlayStoreCompliancePolicy.validateAppTitle(badTitle).isEmpty(),
+            assertFalse(PrivacyPolicyGuard.validateAppTitle(badTitle).isEmpty(),
                     "Titulo con marca registrada debe rechazarse: " + badTitle);
         }
     }
 
     private static void testApplicationIdValidation() {
-        assertTrue(PlayStoreCompliancePolicy.validateApplicationId(CameraConfig.PLAY_APPLICATION_ID).isEmpty(),
-                "PLAY_APPLICATION_ID oficial debe ser valido");
+        assertTrue(PrivacyPolicyGuard.validateApplicationId(CameraConfig.APPLICATION_ID).isEmpty(),
+                "APPLICATION_ID oficial debe ser valido");
 
         List<String> invalidIds = Arrays.asList(
                 null,
@@ -128,142 +126,142 @@ public final class PlayStoreCompliancePolicyTest {
                 "com.google.rescuecam"
         );
         for (String badId : invalidIds) {
-            assertFalse(PlayStoreCompliancePolicy.validateApplicationId(badId).isEmpty(),
+            assertFalse(PrivacyPolicyGuard.validateApplicationId(badId).isEmpty(),
                     "applicationId invalido debe rechazarse: " + badId);
         }
     }
 
     private static void testSdkAndBackupAndAccessibilityValidation() {
-        PlayStoreCompliancePolicy.ManifestSnapshot lowTargetSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot lowTargetSdk = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 29, 35, 7, "2.1.0", false, false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(lowTargetSdk).compliant, "targetSdk < 36 debe fallar");
+        assertFalse(PrivacyPolicyGuard.audit(lowTargetSdk).compliant, "targetSdk < 36 debe fallar");
 
-        PlayStoreCompliancePolicy.ManifestSnapshot lowMinSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot lowMinSdk = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 28, 36, 7, "2.1.0", false, false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(lowMinSdk).compliant, "minSdk = 28 (< 29) debe fallar");
+        assertFalse(PrivacyPolicyGuard.audit(lowMinSdk).compliant, "minSdk = 28 (< 29) debe fallar");
 
-        PlayStoreCompliancePolicy.ManifestSnapshot minSupportedSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot minSupportedSdk = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 29, 36, 7, "2.1.0", false, false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        PlayStoreCompliancePolicy.ComplianceReport minSdkReport = PlayStoreCompliancePolicy.audit(minSupportedSdk);
+        PrivacyPolicyGuard.ComplianceReport minSdkReport = PrivacyPolicyGuard.audit(minSupportedSdk);
         assertTrue(minSdkReport.compliant, "minSdk = 29 debe ser conforme: " + minSdkReport.violations);
 
-        PlayStoreCompliancePolicy.ManifestSnapshot invertedSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot invertedSdk = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 37, 36, 7, "2.1.0", false, false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(invertedSdk).compliant, "minSdk > targetSdk debe fallar");
+        assertFalse(PrivacyPolicyGuard.audit(invertedSdk).compliant, "minSdk > targetSdk debe fallar");
 
-        PlayStoreCompliancePolicy.ManifestSnapshot backupEnabled = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot backupEnabled = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 29, 36, 7, "2.1.0", true, false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(backupEnabled).compliant, "allowBackup = true debe fallar");
+        assertFalse(PrivacyPolicyGuard.audit(backupEnabled).compliant, "allowBackup = true debe fallar");
 
-        PlayStoreCompliancePolicy.ManifestSnapshot accessibilityEnabled = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot accessibilityEnabled = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 29, 36, 7, "2.1.0", false, true,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(accessibilityEnabled).compliant,
+        assertFalse(PrivacyPolicyGuard.audit(accessibilityEnabled).compliant,
                 "hasAccessibilityService = true debe fallar");
     }
 
     private static void testForbiddenAndUnknownPermissionsValidation() {
-        for (String forbidden : PlayStoreCompliancePolicy.FORBIDDEN_PERMISSIONS) {
-            Set<String> perms = new LinkedHashSet<>(PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS);
+        for (String forbidden : PrivacyPolicyGuard.FORBIDDEN_PERMISSIONS) {
+            Set<String> perms = new LinkedHashSet<>(PrivacyPolicyGuard.ALLOWED_PERMISSIONS);
             perms.add(forbidden);
-            PlayStoreCompliancePolicy.ManifestSnapshot snapshot = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                    CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+            PrivacyPolicyGuard.ManifestSnapshot snapshot = new PrivacyPolicyGuard.ManifestSnapshot(
+                    CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                     30, 36, 7, "2.1.0", false, false,
                     perms,
                     CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                     CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
             );
-            PlayStoreCompliancePolicy.ComplianceReport report = PlayStoreCompliancePolicy.audit(snapshot);
+            PrivacyPolicyGuard.ComplianceReport report = PrivacyPolicyGuard.audit(snapshot);
             assertFalse(report.compliant, "Permiso prohibido debe fallar auditoria: " + forbidden);
         }
 
-        Set<String> unknownPerms = new LinkedHashSet<>(PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS);
+        Set<String> unknownPerms = new LinkedHashSet<>(PrivacyPolicyGuard.ALLOWED_PERMISSIONS);
         unknownPerms.add("android.permission.READ_CONTACTS");
-        PlayStoreCompliancePolicy.ManifestSnapshot unknownSnapshot = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot unknownSnapshot = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 30, 36, 7, "2.1.0", false, false,
                 unknownPerms,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(unknownSnapshot).compliant,
+        assertFalse(PrivacyPolicyGuard.audit(unknownSnapshot).compliant,
                 "Permiso desconocido fuera de ALLOWED_PERMISSIONS debe fallar");
     }
 
     private static void testPrivacyUrlAndDisclaimerValidation() {
-        assertTrue(PlayStoreCompliancePolicy.validatePrivacyPolicyUrl(CameraConfig.PRIVACY_POLICY_URL).isEmpty(),
+        assertTrue(PrivacyPolicyGuard.validatePrivacyPolicyUrl(CameraConfig.PRIVACY_POLICY_URL).isEmpty(),
                 "PRIVACY_POLICY_URL oficial debe ser valida");
-        assertFalse(PlayStoreCompliancePolicy.validatePrivacyPolicyUrl(null).isEmpty(),
+        assertFalse(PrivacyPolicyGuard.validatePrivacyPolicyUrl(null).isEmpty(),
                 "URL null debe fallar");
-        assertFalse(PlayStoreCompliancePolicy.validatePrivacyPolicyUrl("http://benedetto597.github.io/camera-rescue/privacy-policy.html").isEmpty(),
+        assertFalse(PrivacyPolicyGuard.validatePrivacyPolicyUrl("http://benedetto597.github.io/camera-rescue/privacy-policy.html").isEmpty(),
                 "URL HTTP no segura debe fallar");
-        assertFalse(PlayStoreCompliancePolicy.validatePrivacyPolicyUrl("https://").isEmpty(),
+        assertFalse(PrivacyPolicyGuard.validatePrivacyPolicyUrl("https://").isEmpty(),
                 "URL sin host debe fallar");
 
-        assertTrue(PlayStoreCompliancePolicy.validateDisclaimer(CameraConfig.TRADEMARK_DISCLAIMER).isEmpty(),
+        assertTrue(PrivacyPolicyGuard.validateDisclaimer(CameraConfig.TRADEMARK_DISCLAIMER).isEmpty(),
                 "TRADEMARK_DISCLAIMER oficial debe ser valido");
-        assertFalse(PlayStoreCompliancePolicy.validateDisclaimer(null).isEmpty(),
+        assertFalse(PrivacyPolicyGuard.validateDisclaimer(null).isEmpty(),
                 "Disclaimer null debe fallar");
-        assertFalse(PlayStoreCompliancePolicy.validateDisclaimer("").isEmpty(),
+        assertFalse(PrivacyPolicyGuard.validateDisclaimer("").isEmpty(),
                 "Disclaimer vacio debe fallar");
-        assertFalse(PlayStoreCompliancePolicy.validateDisclaimer("App de cámara independiente.").isEmpty(),
+        assertFalse(PrivacyPolicyGuard.validateDisclaimer("App de cámara independiente.").isEmpty(),
                 "Disclaimer incompleto sin Samsung ni compatibilidad debe fallar");
     }
 
     private static void testLegacyMediaPathsRejected() {
-        PlayStoreCompliancePolicy.ManifestSnapshot legacyImagePath = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot legacyImagePath = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 30, 36, 7, "2.1.0", false, false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 "Pictures/S23Camera", CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(legacyImagePath).compliant,
+        assertFalse(PrivacyPolicyGuard.audit(legacyImagePath).compliant,
                 "Ruta legada Pictures/S23Camera debe rechazarse");
 
-        PlayStoreCompliancePolicy.ManifestSnapshot legacyVideoPath = new PlayStoreCompliancePolicy.ManifestSnapshot(
-                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+        PrivacyPolicyGuard.ManifestSnapshot legacyVideoPath = new PrivacyPolicyGuard.ManifestSnapshot(
+                CameraConfig.APPLICATION_ID, CameraConfig.APP_TITLE,
                 30, 36, 7, "2.1.0", false, false,
-                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                PrivacyPolicyGuard.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, "Movies/S23Camera"
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(legacyVideoPath).compliant,
+        assertFalse(PrivacyPolicyGuard.audit(legacyVideoPath).compliant,
                 "Ruta legada Movies/S23Camera debe rechazarse");
     }
 
-    private static void testOfflineDataSafetySummaryInvariants() {
-        PlayStoreCompliancePolicy.DataSafetySummary summary =
-                PlayStoreCompliancePolicy.buildOfflineDataSafetySummary();
+    private static void testOfflinePrivacySummaryInvariants() {
+        PrivacyPolicyGuard.DataSafetySummary summary =
+                PrivacyPolicyGuard.buildOfflineDataSafetySummary();
         assertFalse(summary.collectsUserData, "collectsUserData debe ser false");
         assertFalse(summary.sharesDataWithThirdParties, "sharesDataWithThirdParties debe ser false");
         assertFalse(summary.usesInternetPermission, "usesInternetPermission debe ser false");
@@ -281,7 +279,7 @@ public final class PlayStoreCompliancePolicyTest {
                 "trademarkDisclaimer debe coincidir con CameraConfig");
     }
 
-    private static void testWorkspaceArtifactsMeetPlayStorePolicy() {
+    private static void testWorkspaceArtifactsMeetPrivacyPolicy() {
         Path repoRoot = resolveRepoRoot();
         assertTrue(repoRoot != null, "No se pudo localizar la raiz del repositorio con app/src/main/AndroidManifest.xml");
 
@@ -313,8 +311,8 @@ public final class PlayStoreCompliancePolicyTest {
 
         assertTrue(manifest.contains("android:allowBackup=\"false\""),
                 "AndroidManifest.xml debe declarar android:allowBackup=\"false\"");
-        assertTrue(manifest.contains("Rescue Cam: Sensor Recovery"),
-                "AndroidManifest.xml debe declarar la etiqueta Rescue Cam: Sensor Recovery");
+        assertTrue(manifest.contains("android:label=\"Rescue Cam\""),
+                "AndroidManifest.xml debe declarar la etiqueta corta Rescue Cam");
         assertTrue(manifest.contains("android.permission.CAMERA"),
                 "AndroidManifest.xml debe declarar android.permission.CAMERA");
         assertTrue(manifest.contains("com.s23plus.camera.MainActivity"),
@@ -350,6 +348,14 @@ public final class PlayStoreCompliancePolicyTest {
                 "docs/privacy-policy.html debe declarar 100% offline");
         assertTrue(privacyPolicy.contains("No data collected"),
                 "docs/privacy-policy.html debe declarar No data collected");
+
+        String release = readUtf8(repoRoot.resolve(".github/workflows/release-apk.yml"));
+        assertFalse(release.contains("genkeypair"), "La publicación no debe crear claves temporales");
+        assertFalse(release.contains("dist/*.apk"), "El Release no debe subir todo dist/");
+        assertTrue(release.contains("scripts/require-signing-env.sh"), "Debe exigir los secretos de firma");
+        assertTrue(release.contains("scripts/verify-apk.sh"), "Debe verificar la APK firmada");
+        String cert = readUtf8(repoRoot.resolve("app/signing-certificate.sha256")).trim();
+        assertTrue(cert.matches("[0-9a-f]{64}"), "La huella debe ser SHA-256 en minúsculas");
     }
 
     private static void testMinSdkConsistencyAcrossBuildFiles() {
@@ -358,18 +364,16 @@ public final class PlayStoreCompliancePolicyTest {
 
         Path gradlePath = repoRoot.resolve("app/build.gradle.kts");
         Path buildLocalPath = repoRoot.resolve("scripts/build-local.ps1");
-        Path releaseWorkflowPath = repoRoot.resolve(".github/workflows/release-apk.yml");
 
         assertTrue(Files.exists(gradlePath), "Debe existir app/build.gradle.kts");
         assertTrue(Files.exists(buildLocalPath), "Debe existir scripts/build-local.ps1");
-        assertTrue(Files.exists(releaseWorkflowPath), "Debe existir .github/workflows/release-apk.yml");
 
-        int expectedMinSdk = PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK;
+        int expectedMinSdk = PrivacyPolicyGuard.MIN_SUPPORTED_SDK;
 
         String gradle = readUtf8(gradlePath);
         int gradleMinSdk = extractSingleInt(gradle, "\\bminSdk\\s*=\\s*(\\d+)", "minSdk en app/build.gradle.kts");
         assertEquals(expectedMinSdk, gradleMinSdk,
-                "minSdk en app/build.gradle.kts debe coincidir con PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK");
+                "minSdk en app/build.gradle.kts debe coincidir con PrivacyPolicyGuard.MIN_SUPPORTED_SDK");
 
         String buildLocal = readUtf8(buildLocalPath);
         int localAaptMinSdk = extractSingleInt(buildLocal, "--min-sdk-version\\s+(\\d+)", "--min-sdk-version en scripts/build-local.ps1");
@@ -378,14 +382,6 @@ public final class PlayStoreCompliancePolicyTest {
                 "--min-sdk-version en scripts/build-local.ps1 debe coincidir con MIN_SUPPORTED_SDK");
         assertEquals(expectedMinSdk, localD8MinApi,
                 "--min-api en scripts/build-local.ps1 debe coincidir con MIN_SUPPORTED_SDK");
-
-        String releaseWorkflow = readUtf8(releaseWorkflowPath);
-        int ciAaptMinSdk = extractSingleInt(releaseWorkflow, "--min-sdk-version\\s+(\\d+)", "--min-sdk-version en .github/workflows/release-apk.yml");
-        int ciD8MinApi = extractSingleInt(releaseWorkflow, "--min-api\\s+(\\d+)", "--min-api en .github/workflows/release-apk.yml");
-        assertEquals(expectedMinSdk, ciAaptMinSdk,
-                "--min-sdk-version en .github/workflows/release-apk.yml debe coincidir con MIN_SUPPORTED_SDK");
-        assertEquals(expectedMinSdk, ciD8MinApi,
-                "--min-api en .github/workflows/release-apk.yml debe coincidir con MIN_SUPPORTED_SDK");
     }
 
     private static void testVersionConsistencyAcrossBuildFiles() {
@@ -394,11 +390,9 @@ public final class PlayStoreCompliancePolicyTest {
 
         Path gradlePath = repoRoot.resolve("app/build.gradle.kts");
         Path buildLocalPath = repoRoot.resolve("scripts/build-local.ps1");
-        Path releaseWorkflowPath = repoRoot.resolve(".github/workflows/release-apk.yml");
 
         assertTrue(Files.exists(gradlePath), "Debe existir app/build.gradle.kts");
         assertTrue(Files.exists(buildLocalPath), "Debe existir scripts/build-local.ps1");
-        assertTrue(Files.exists(releaseWorkflowPath), "Debe existir .github/workflows/release-apk.yml");
 
         int expectedVersionCode = CameraConfig.APP_VERSION_CODE;
         String expectedVersionName = CameraConfig.APP_VERSION;
@@ -442,24 +436,6 @@ public final class PlayStoreCompliancePolicyTest {
                 "mensaje versionCode en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION_CODE");
         assertEquals(expectedVersionName, localLogVersionName,
                 "mensaje versionName en scripts/build-local.ps1 debe coincidir con CameraConfig.APP_VERSION");
-
-        String releaseWorkflow = readUtf8(releaseWorkflowPath);
-        int ciAaptVersionCode = extractSingleInt(releaseWorkflow, "--version-code\\s+(\\d+)",
-                "--version-code en .github/workflows/release-apk.yml");
-        String ciAaptVersionName = extractSingleString(releaseWorkflow, "--version-name\\s+\"([^\"]+)\"",
-                "--version-name en .github/workflows/release-apk.yml");
-        int ciBadgingVersionCode = extractSingleInt(releaseWorkflow, "versionCode='(\\d+)'",
-                "badging versionCode en .github/workflows/release-apk.yml");
-        String ciBadgingVersionName = extractSingleString(releaseWorkflow, "versionName='([^']+)'",
-                "badging versionName en .github/workflows/release-apk.yml");
-        assertEquals(expectedVersionCode, ciAaptVersionCode,
-                "--version-code en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION_CODE");
-        assertEquals(expectedVersionName, ciAaptVersionName,
-                "--version-name en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION");
-        assertEquals(expectedVersionCode, ciBadgingVersionCode,
-                "badging versionCode en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION_CODE");
-        assertEquals(expectedVersionName, ciBadgingVersionName,
-                "badging versionName en .github/workflows/release-apk.yml debe coincidir con CameraConfig.APP_VERSION");
     }
 
     private static int extractSingleInt(String content, String regex, String label) {

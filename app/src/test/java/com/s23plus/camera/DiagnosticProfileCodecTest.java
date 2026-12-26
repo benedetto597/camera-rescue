@@ -26,7 +26,17 @@ public final class DiagnosticProfileCodecTest {
         testEncodeValidatesStrictConstraints();
         testBuildSuggestedFileNameAndIsCompatibleModel();
         testDecodeAcceptsValidJsonEscapeSequences();
-        System.out.println("PASS: Todas las pruebas unitarias de DiagnosticProfileCodecTest finalizaron con exito (11/11).");
+        testHasReliableScan();
+        System.out.println("PASS: Todas las pruebas unitarias de DiagnosticProfileCodecTest finalizaron con exito (12/12).");
+    }
+
+    private static void testHasReliableScan() {
+        for (String old : new String[]{null, "", "beta", "1.9.0", "2.0.0", "2.1.0", "2.1.9"}) {
+            assertTrue(!DiagnosticProfileCodec.hasReliableScan(old), "Antes de 2.2.0 la revision daba por danadas lentes sanas: " + old);
+        }
+        for (String fixed : new String[]{"2.2.0", "2.2.1", "2.10.0", "3.0.0"}) {
+            assertTrue(DiagnosticProfileCodec.hasReliableScan(fixed), "Desde 2.2.0 la revision es valida: " + fixed);
+        }
     }
 
     private static DiagnosticProfileCodec.DiagnosticProfile createValidSampleProfile() {

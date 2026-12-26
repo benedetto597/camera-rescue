@@ -15,9 +15,10 @@ public final class SensorSelectionStateTest {
         testIsSelectable();
         testDefaultSelectedIds();
         testSanitizeSelection();
+        testSelectionAfterScan();
         testSerializeAndDeserializeRoundTrip();
         testRescueActionSpecConstructionAndValidation();
-        System.out.println("PASS: Todas las pruebas unitarias de SensorSelectionStateTest finalizaron con exito (5/5).");
+        System.out.println("PASS: Todas las pruebas unitarias de SensorSelectionStateTest finalizaron con exito (6/6).");
     }
 
     private static List<DiscoveredSensor> sampleSensors() {
@@ -40,6 +41,29 @@ public final class SensorSelectionStateTest {
         assertFalse(SensorSelectionState.isSelectable(damaged), "DAMAGED no debe ser seleccionable");
         assertFalse(SensorSelectionState.isSelectable(unknown), "UNKNOWN no debe ser seleccionable");
         assertFalse(SensorSelectionState.isSelectable(null), "null no debe ser seleccionable");
+    }
+
+    private static void testSelectionAfterScan() {
+        List<DiscoveredSensor> current = sampleSensors();
+        Set<String> all = new LinkedHashSet<>(Arrays.asList("56", "1"));
+
+        assertEquals(all, SensorSelectionState.selectionAfterScan(
+                        Collections.singleton("56"), Collections.emptyList(), current),
+                "Sin revision previa se eligen todas las lentes sanas");
+
+        List<DiscoveredSensor> frontWasDamaged = Arrays.asList(
+                current.get(0),
+                new DiscoveredSensor("1", "Frontal Wide", 1, 4000, 3000, 3.3f, 2.2f, SensorHealth.DAMAGED, "Timeout"));
+        assertEquals(all, SensorSelectionState.selectionAfterScan(
+                        Collections.singleton("56"), frontWasDamaged, current),
+                "Una lente que antes fallo y ahora responde vuelve a elegirse");
+
+        assertEquals(Collections.singleton("56"), SensorSelectionState.selectionAfterScan(
+                        Collections.singleton("56"), current, current),
+                "Una lente sana que la persona quito sigue sin elegir");
+
+        assertTrue(SensorSelectionState.selectionAfterScan(all, current, null).isEmpty(),
+                "Sin resultados no hay seleccion");
     }
 
     private static void testDefaultSelectedIds() {

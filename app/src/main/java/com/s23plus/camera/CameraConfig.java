@@ -16,8 +16,8 @@ public final class CameraConfig {
     public static final String APP_SHORT_NAME = "Rescue Cam";
     public static final String APP_VERSION = "2.2.0";
     public static final int APP_VERSION_CODE = 8;
-    public static final String PLAY_APPLICATION_ID = "io.github.benedetto597.rescuecam";
-    public static final int TARGET_PLAY_SDK = 36;
+    public static final String APPLICATION_ID = "io.github.benedetto597.rescuecam";
+    public static final int TARGET_SDK = 36;
     public static final String PRIVACY_POLICY_URL = "https://benedetto597.github.io/camera-rescue/privacy-policy.html";
     public static final String TRADEMARK_DISCLAIMER =
             "Rescue Cam es una herramienta de utilidad independiente. No está afiliada, autorizada, respaldada ni conectada con Samsung Electronics Co., Ltd. "
@@ -29,28 +29,12 @@ public final class CameraConfig {
     public static final String BTN_REAR_QR_SHORT = "Escáner QR 1x";
     public static final String BTN_REAR_VIDEO_SHORT = "Video Trasero Pro";
 
-    /** Descripciones técnicas desplegables (acordeón ▾/▴) para cada módulo de cámara. */
+    /** Descripciones técnicas desplegables para el módulo frontal. */
     public static final String TECH_DESC_FRONT =
             "Pipeline Camera2 directo sobre el sensor frontal S5K3LU (sin pasar por la app nativa).\n"
             + "• ID 1: 12 MP Gran Angular (4000×3000, f/2.2, 3.3 mm).\n"
             + "• ID 3: 8.6 MP Recorte Normal (3392×2544).\n"
             + "• Guardado transaccional JPEG 95% en Pictures/RescueCam.";
-
-    public static final String TECH_DESC_REAR_PRO =
-            "Inicia Samsung Camera en ShootingMode 3 (Pro) con FLAG_ACTIVITY_CLEAR_TASK.\n"
-            + "• Abre directamente CameraId.BACK (ID 56, S5KGN3 50MP/12MP 1x) y CameraId.BACK_TELE (ID 52, S5K3K1 10MP 3x).\n"
-            + "• Evita CameraId.BACK_SEAMLESS_ZOOM (ID 20), saltándose el chequeo de EEPROM del sensor Ultra-Wide dañado (ID 58 / sensorId 2).\n"
-            + "• Conserva autoenfoque, flash, controles ISO/Speed en AUTO y disparo ISP en DCIM/Camera.";
-
-    public static final String TECH_DESC_REAR_QR =
-            "Invoca el Intent exportado com.sec.android.app.camera.action.SCAN_QR_CODE (ShootingMode 40).\n"
-            + "• Fuerza la apertura exclusiva del sensor independiente 1x (ID 56, numPhysicalCameras: 1) sin AccessibilityService ni overlays.\n"
-            + "• Para guardar fotos o video en DCIM/Camera o Pictures/RescueCam, utiliza Modo Pro o el Visor Camera2 Universal.";
-
-    public static final String TECH_DESC_REAR_VIDEO =
-            "Inicia Samsung Camera en ShootingMode 36 (Pro video) con FLAG_ACTIVITY_CLEAR_TASK.\n"
-            + "• Habilita grabación de video con estabilización y audio sobre los sensores independientes ID 56 (1x W) e ID 52 (3x T).\n"
-            + "• Evita por completo el grupo lógico multi-cámara ID 20 y el sensor Ultra-Wide averiado.";
 
     /** ID público Camera2 para la cámara frontal Gran Angular (12 MP, 4000x3000). */
     public static final String FRONT_CAMERA_WIDE_ID = "1";
@@ -112,14 +96,6 @@ public final class CameraConfig {
     /** Constantes del visor Camera2 universal integrado y grabación MP4 transaccional (v2.0.0). */
     public static final String VIDEO_RELATIVE_PATH = "Movies/RescueCam";
     public static final String ACTION_OPEN_INTEGRATED_VIEWER = "com.s23plus.camera.action.OPEN_INTEGRATED_VIEWER";
-    public static final String BTN_VIEWER_PHOTO_SHORT = "Foto";
-    public static final String BTN_VIEWER_VIDEO_SHORT = "Grabar MP4";
-    public static final String BTN_VIEWER_VIDEO_STOP_SHORT = "Detener";
-    public static final String TECH_DESC_UNIVERSAL_VIEWER =
-            "Visor nativo Camera2 universal integrado para sensores frontales y traseros públicos funcionales.\n"
-            + "• Control de zoom por CONTROL_ZOOM_RATIO (API 30+) o SCALER_CROP_REGION.\n"
-            + "• Compensación EV, flash/linterna, temporizador, cuadrícula y apertura LENS_APERTURE f/1.5-f/2.4 en S9/S10/Note 9-10.\n"
-            + "• Captura JPEG transaccional en Pictures/RescueCam y video MP4 transaccional en Movies/RescueCam.";
     public static final int PROFILE_SCHEMA_VERSION = 1;
     public static final long MIN_VALID_VIDEO_DURATION_MS = 600L;
 

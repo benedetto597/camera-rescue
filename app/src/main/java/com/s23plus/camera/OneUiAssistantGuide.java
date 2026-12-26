@@ -146,8 +146,8 @@ public final class OneUiAssistantGuide {
     }
 
     private static AssistantStep buildStepSettingsToKeep(ShootingModeMap.OneUiGeneration oneUi) {
-        String menuPathEs = "Cámara → ⚙️ Ajustes → " + oneUi.settingsToKeepLabel + " → Modo de cámara (ON)";
-        String menuPathEn = "Camera → ⚙️ Settings → Settings to keep → Camera mode (ON)";
+        String menuPathEs = "Cámara → Ajustes → " + oneUi.settingsToKeepLabel + " → Modo de cámara (ON)";
+        String menuPathEn = "Camera → Settings → Settings to keep → Camera mode (ON)";
         String instruction = "Dentro de Ajustes de Cámara en " + oneUi.displayName
                 + ", entra en \"" + oneUi.settingsToKeepLabel
                 + "\" y activa \"Modo de cámara\" (Settings to keep → Camera mode) para que Samsung Camera recuerde Modo Pro al abrir.";

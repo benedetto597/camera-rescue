@@ -4,6 +4,8 @@
 
 Este documento define la planificación técnica, límites de compatibilidad de hardware, requisitos de permisos y alcance funcional para **Rescue Cam: Sensor Recovery** (`io.github.benedetto597.rescuecam`, versión **`v2.2.0`** preparada; última publicada **`v2.1.0`**).
 
+Rescue Cam es un proyecto gratuito y de código abierto distribuido como APK mediante GitHub Releases (actualizable con Obtainium), sin tiendas de pago. F-Droid se solicitará a partir del **2027-05-12** (cuando el repositorio cumpla los 6 meses públicos exigidos, declarando la dependencia de la cámara de Samsung), y el soporte bilingüe español e inglés llegará en la **`v2.3.0`**.
+
 El proyecto se enfoca en superar las particularidades del subsistema de cámara en dispositivos Samsung Galaxy (proveedor HAL `vendor.samsung.hardware.camera.provider`, servicio `cameraserver` con restricción de `cameraId >= 20`, tabla interna `ShootingModeMap` y capa One UI).
 
 ---
@@ -22,9 +24,11 @@ flowchart TD
     
     v200["v2.0.0 (Completado — Camera Rescue Universal)<br/>• Visor Camera2 nativo completo (frontales + traseros públicos)<br/>• Zoom seguro, EV, flash/linterna, timer, cuadrícula y apertura f/1.5-f/2.4<br/>• Video MP4 transaccional en MediaStore + perfiles .json vía SAF"]
 
-    v210["v2.1.0 (Completado — Play Store Readiness)<br/>• Branding libre de marcas registradas (Rescue Cam: Sensor Recovery)<br/>• Arquitectura Cero-Accesibilidad + targetSdk = 36 + Edge-to-Edge<br/>• Política de Privacidad estática, Data Safety offline y build AAB seguro"]
+    v210["v2.1.0 (Completado — Histórico)<br/>• Branding libre de marcas registradas (Rescue Cam: Sensor Recovery)<br/>• Arquitectura Cero-Accesibilidad + targetSdk = 36 + Edge-to-Edge<br/>• Política de Privacidad estática y guardia de permisos offline"]
 
-    v220["v2.2.0 (Preparada — Android 10 & Portabilidad)<br/>• Soporte Android 10+ (minSdk = 29)<br/>• Scripts locales portables vía JAVA_HOME / ANDROID_HOME<br/>• Portada estática bilingüe en GitHub Pages (docs/index.html)"]
+    v220["v2.2.0 (Preparada — Código abierto y distribución por APK)<br/>• Soporte Android 10+ (minSdk = 29) y CI en cada cambio<br/>• Firma única permanente verificada (verify-apk.sh) y distribución por GitHub Releases<br/>• PrivacyPolicyGuard (sin regla de 30 caracteres) y página de apoyo voluntario<br/>• Interfaz nueva (Inicio, Cámara, Ajustes) y revisión de lentes corregida"]
+
+    v230["v2.3.0 (Planificada — Idiomas y F-Droid)<br/>• Interfaz bilingüe español e inglés<br/>• Ficha fastlane completa y envío a F-Droid desde 2027-05-12"]
 
     v101 --> v120
     v120 --> v130
@@ -32,6 +36,7 @@ flowchart TD
     v140 --> v200
     v200 --> v210
     v210 --> v220
+    v220 --> v230
 ```
 
 ---
@@ -60,10 +65,11 @@ El alcance técnico cubre dispositivos Samsung con arreglos de cámaras múltipl
 
 | Versión | Alcance | Hito Principal | Dependencia de Depuración USB |
 | :--- | :--- | :--- | :--- |
-| **`v1.0.1`** | Dispositivo S23+ | **Completado**: Rescate IDs 56, 52, 1, 3, UI moderna oscura, icono adaptativo, tarjetas técnicas ▾/▴. | Ninguna para uso diario (solo en diagnóstico inicial). |
-| **`v1.2.0`** | Familia Galaxy | **Completado**: Escaneo canary on-device de sensores, base de datos heurística (`SamsungModelDatabase`), reporte visual de salud. | Ninguna (100% en dispositivo). |
-| **`v1.3.0`** | Familia Galaxy | **Completado**: Checklist interactivo (`SensorSelectionState`), UI dinámica (`DynamicUiBuilder`), App Shortcuts y Quick Settings Tile. | Ninguna (100% en dispositivo). |
-| **`v1.4.0`** | Familia Galaxy (`S9–S25 / Z / A`) | **Completado**: Catálogo ampliado, mapeador `ShootingModeMap` One UI `2.x`–`8+`, asistente `OneUiAssistantGuide` y `CameraRecoveryEngine`. | Ninguna (Base de datos pre-compilada). |
-| **`v2.0.0`** | Ecosistema Galaxy (`S9 a S25+`) | **Completado**: Visor `Camera2` universal, zoom digital seguro, EV/flash/timer/cuadrícula, apertura $f/1.5 \leftrightarrow f/2.4$, video MP4 y perfiles `.json` SAF. | Ninguna (Completamente autónomo). |
-| **`v2.1.0`** | **Play Store Readiness** | **Completado**: `Rescue Cam: Sensor Recovery` (`io.github.benedetto597.rescuecam`), arquitectura cero-accesibilidad, `targetSdk = 36` + edge-to-edge, Política de Privacidad estática, `PlayStoreCompliancePolicy`, R8/ProGuard y pipeline seguro APK/AAB. | Ninguna. |
-| **`v2.2.0`** | **Android 10 & Portabilidad** | **Preparada**: Soporte Android 10+ (`minSdk = 29`), scripts locales portables por `JAVA_HOME`/`ANDROID_HOME`, portada estática en GitHub Pages (`docs/index.html`) y validación de coherencia de versión y tag en CI. | Ninguna. |
+| **`v1.0.1`** | Dispositivo S23+ | **Completado (histórico)**: Rescate IDs 56, 52, 1, 3, UI moderna oscura, icono adaptativo, tarjetas técnicas ▾/▴. | Ninguna para uso diario (solo en diagnóstico inicial). |
+| **`v1.2.0`** | Familia Galaxy | **Completado (histórico)**: Escaneo canary on-device de sensores, base de datos heurística (`SamsungModelDatabase`), reporte visual de salud. | Ninguna (100% en dispositivo). |
+| **`v1.3.0`** | Familia Galaxy | **Completado (histórico)**: Checklist interactivo (`SensorSelectionState`), UI dinámica (`DynamicUiBuilder`), App Shortcuts y Quick Settings Tile. | Ninguna (100% en dispositivo). |
+| **`v1.4.0`** | Familia Galaxy (`S9–S25 / Z / A`) | **Completado (histórico)**: Catálogo ampliado, mapeador `ShootingModeMap` One UI `2.x`–`8+`, asistente `OneUiAssistantGuide` y `CameraRecoveryEngine`. | Ninguna (Base de datos pre-compilada). |
+| **`v2.0.0`** | Ecosistema Galaxy (`S9 a S25+`) | **Completado (histórico)**: Visor `Camera2` universal, zoom digital seguro, EV/flash/timer/cuadrícula, apertura $f/1.5 \leftrightarrow f/2.4$, video MP4 y perfiles `.json` SAF. | Ninguna (Completamente autónomo). |
+| **`v2.1.0`** | **Play Store Readiness (histórico)** | **Completado (histórico)**: `Rescue Cam: Sensor Recovery` (`io.github.benedetto597.rescuecam`), arquitectura cero-accesibilidad, `targetSdk = 36` + edge-to-edge, Política de Privacidad estática, R8/ProGuard y pipeline inicial. Publicada en GitHub Releases con clave temporal. | Ninguna. |
+| **`v2.2.0`** | **Código abierto y distribución por APK** | **Preparada**: Soporte Android 10+ (`minSdk = 29`), CI en cada cambio (`ci.yml`), firma única permanente verificada (`app/signing-certificate.sha256` + `scripts/verify-apk.sh`), distribución directa por GitHub Releases (+ Obtainium) sin tiendas de pago, `PrivacyPolicyGuard` (sin regla de 30 caracteres) y apoyo voluntario externo. | Ninguna. |
+| **`v2.3.0`** | **Idiomas y F-Droid** | **Planificada**: Textos en español e inglés, ficha `fastlane/metadata` completa y solicitud de inclusión en F-Droid a partir del **2027-05-12** (6 meses de repositorio público, declarando dependencia de la cámara de Samsung). | Ninguna. |

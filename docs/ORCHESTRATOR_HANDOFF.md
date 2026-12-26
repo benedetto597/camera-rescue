@@ -4,36 +4,29 @@
 
 ## 1. Estado Actual Verificado
 
-- **Última versión publicada:** `v2.1.0` (`versionCode = 7`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `targetSdk = 36`, `compileSdk = 36`). Los artefactos históricos `v2.1.0` (APK y AAB) requieren **Android 11+ (`minSdk = 30`)**.
-- **Versión preparada en código (sin publicar):** `v2.2.0` (`versionCode = 8`, `minSdk = 29`, Android 10+ desde la `v2.2.0`; la `v2.1.0` requiere Android 11+). Incluye ramas de compatibilidad Android 10 en `MainActivity` y `CameraRescueTileService`, scripts locales portables vía `scripts/common.ps1` (`JAVA_HOME` / `ANDROID_HOME`), `dist/` en `.gitignore`, validación de tag vs `versionName` en `release-apk.yml` y prueba de coherencia de versión entre archivos de build. Todavía **no** está publicada y su AAB `v2.2.0` está pendiente de generar y verificar.
-- **Título público:** `Rescue Cam: Sensor Recovery` (`27` chars, nombre corto `Rescue Cam`)
-- **Rama principal:** `main` (último tag publicado: `v2.1.0`; sin tag para `v2.2.0`)
-- **Último commit de código/documentación previo al handoff:** `7f3569e`
-- **Tag de lanzamiento publicado:** `v2.1.0`
-- **Artefacto APK histórico verificado (`v2.1.0`):** `dist/camera-rescue-v2.1.0.apk` (`111,734` bytes, firmado v1+v2+v3 con `apksigner`, `aapt2 dump badging` verificado: `io.github.benedetto597.rescuecam`, `versionCode=7`, `versionName=2.1.0`, `targetSdkVersion=36`, 0 permisos prohibidos)
-- **GitHub Pages (Portada y Política de Privacidad):** Habilitado en `main` (`/docs`), sirviendo tanto la portada bilingüe `docs/index.html` ya publicada en la raíz (`https://benedetto597.github.io/camera-rescue/`) como la Política de Privacidad `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (ambas **HTTP 200**).
-- **Firma Play Store y Secretos CI:** Upload Keystore externa generada fuera del repositorio (alias `rescue-cam-upload`, huella pública SHA-256 `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`) y 4 GitHub Secrets configurados y verificados (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Cero contraseñas, contenido de keystore ni rutas privadas en Git.
-- **Artefacto Play Store AAB histórico (`v2.1.0`):** `.github/workflows/build-play-aab.yml` ejecutado en verde (run `46216223703`); artefacto `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) descargado externamente fuera del repositorio y verificado localmente con `jarsigner -verify` (`"jar verified."`) + `keytool -printcert`. El AAB de `v2.2.0` (`versionCode = 8`, `minSdk = 29`) está pendiente de generar y verificar.
-- **Activos y Listing Kit de Play Store (`docs/`):** `docs/play-store-listing-kit.md`, `docs/play-store-assets/icon-512x512.png` (`512x512` PNG RGBA, `33,854` bytes) y `docs/play-store-assets/feature-graphic-1024x500.png` (`1024x500` PNG RGBA, `324,808` bytes), validados con `scripts/generate-play-assets.py --validate-only`.
-- **Workflows GitHub Actions (Node.js 24, costo `$0`):** `.github/workflows/release-apk.yml` (solo tag `v*`, con paso `Check tag matches versionName`) y `.github/workflows/build-play-aab.yml` (solo `workflow_dispatch`) actualizados a `actions/checkout@v7`, `actions/setup-java@v6`, `gradle/actions/setup-gradle@v5`, `actions/upload-artifact@v7` y `softprops/action-gh-release@v3`.
-- **Estado de pruebas unitarias (`scripts/test-local.ps1`):** **94/94 PASS** en **11 suites puras de Java** (compiladas sin `android.jar`):
-  - `CameraConfigTest`: `9/9` PASS
-  - `SamsungModelDatabaseTest`: `14/14` PASS
-  - `ShootingModeMapTest`: `7/7` PASS
-  - `OneUiAssistantGuideTest`: `6/6` PASS
-  - `CameraRecoveryEngineTest`: `5/5` PASS
-  - `SensorSelectionStateTest`: `5/5` PASS
-  - `DynamicUiBuilderTest`: `9/9` PASS
-  - `CameraViewerMathTest`: `9/9` PASS
-  - `VideoRecordingStateTest`: `6/6` PASS
-  - `DiagnosticProfileCodecTest`: `11/11` PASS
-  - `PlayStoreCompliancePolicyTest`: `13/13` PASS (incluye validación de contrato real de `AndroidManifest.xml`, `app/build.gradle.kts`, `docs/privacy-policy.html`, coherencia de `minSdk` y coherencia de versión entre `CameraConfig`, Gradle, `scripts/build-local.ps1` y `release-apk.yml`)
-- **Estado de compilación (`scripts/build-local.ps1`):** Exit code `0` (`aapt2` 36.0.0 + `javac -source 17 -target 17` + `d8` `--min-api 29` + `zipalign` + `apksigner` + `apksigner verify` + `aapt2 dump badging`)
-- **Verificación en hardware real:** Únicamente el Samsung Galaxy S23+ (`SM-S916U1`) está verificado en hardware real; el resto de modelos del catálogo está sin probar en teléfono.
+- **Orientación del proyecto:** Rescue Cam ya no se publicará en Google Play (nunca llegó a estar disponible ahí) y pasa a ser una app gratuita de código abierto distribuida como APK en GitHub Releases (actualizable con Obtainium), sin tiendas de pago. F-Droid se solicitará desde `2027-05-12` y el soporte español/inglés llegará en `v2.3.0`.
+- **Última versión publicada:** `v2.1.0` (`versionCode = 7`, `minSdk = 30` / Android 11+). La APK publicada en GitHub Releases se firmó con una clave temporal (`[CI-EPHEMERAL-SIGN]`) que ya no existe; por eso, quien tenga `v2.1.0` deberá exportar su perfil, desinstalar e instalar `v2.2.0` una sola vez.
+- **Versión en preparación (sin etiquetar ni publicar):** `v2.2.0` (`versionCode = 8`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `minSdk = 29` / Android 10+, `targetSdk = 36`, `compileSdk = 36`).
+- **Título público:** `Rescue Cam: Sensor Recovery` (nombre corto `Rescue Cam`).
+- **Tareas 1, 2, 3, 4, 4A, 4B y 6 del plan `v2.2.0` aplicadas en la rama `feat/open-source-2.2.0`:**
+  - `scripts/test.sh` y `scripts/test-local.ps1` descubren automáticamente las fuentes Java puras y ejecutan todas las suites unitarias (`PrivacyPolicyGuardTest` incluida).
+  - `.github/workflows/ci.yml` ejecuta pruebas unitarias, `gradle lintRelease` y `assembleDebug` en `pull_request`, `push` a `main` y `workflow_dispatch`.
+  - `.github/workflows/release-apk.yml` compila con Gradle 8.11.1, exige los 4 secretos de firma mediante `scripts/require-signing-env.sh`, elimina claves temporales, verifica la APK con `scripts/verify-apk.sh` contra `app/signing-certificate.sha256` y exige `docs/releases/v<versión>.md` para publicar con etiqueta `v*`.
+  - Retiro de Google Play completado: eliminados los flujos, scripts, guías de tienda y el bloque `bundle` de Gradle; `PlayStoreCompliancePolicy` renombrado a `PrivacyPolicyGuard` (sin regla de 30 caracteres); icono y gráfico movidos a `fastlane/metadata/android/en-US/images/` (`icon.png` y `featureGraphic.png`).
+  - Apoyo al proyecto: `ProjectLinks`, `ExternalLinkOpener`, `docs/support.html` (redirige a `/apoyar`) y texto en `docs/privacy-policy.html`. La fila está en Ajustes → El proyecto.
+  - Interfaz nueva (Tareas 4A y 4B): Inicio, Cámara y Ajustes sobre `MainActivity`, probadas en un emulador Android 17 a 360 y 411 dp, con letra al 100 %, 130 % y 200 % y en horizontal. La cámara de Samsung se simuló con una app falsa: los modos Pro y QR reales solo se comprueban en el S23+.
+  - Corregido un fallo presente en la `v2.1.0` publicada: `SensorScanner` esperaba en el mismo hilo que debía recibir la respuesta y daba por dañada toda cámara pública. Las copias anteriores a la `2.2.0` no restauran su revisión.
+  - Notas de lanzamiento creadas en [`docs/releases/v2.2.0.md`](releases/v2.2.0.md) y documentación actualizada (`README.md`, `SECURITY.md`, `docs/ROADMAP.md`, `docs/architecture.md`).
+- **Firma permanente y secretos CI:** huella pública SHA-256 en [`app/signing-certificate.sha256`](../app/signing-certificate.sha256) (`F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`) y 4 GitHub Secrets configurados (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Cero contraseñas, contenido de keystore ni rutas privadas en Git.
+- **GitHub Pages:** habilitado en `main` (`/docs`), sirviendo `docs/index.html` (`https://benedetto597.github.io/camera-rescue/`) y `docs/privacy-policy.html` (`https://benedetto597.github.io/camera-rescue/privacy-policy.html`).
+- **Pendiente de retiro en Git (con permiso de Edgar):** `dist/camera-rescue-v2.1.0.apk` sigue en el repo hasta la tarea 7 (no coincide con la APK publicada en Releases).
+- **Verificación en hardware real:** únicamente el Samsung Galaxy S23+ (`SM-S916U1`) está verificado en hardware real; el resto de modelos del catálogo está sin probar en teléfono.
 
 ---
 
-## 2. Resumen de Entregables Completados en `v2.1.0` (Fase 4 — Play Store Readiness)
+## 2. Resumen de Entregables Completados en `v2.1.0` (Histórico — Fase 4)
+
+> **Histórico:** esta tabla documenta los commits cerrados durante la fase `v2.1.0`. Varios archivos y flujos listados aquí fueron retirados o renombrados en la preparación de `v2.2.0`.
 
 | Commit | Alcance | Archivos Clave |
 | :--- | :--- | :--- |
@@ -47,31 +40,30 @@
 
 ## 3. Decisiones Técnicas y Reglas de Arquitectura Vigentes
 
-1. **Límite estricto de pruebas en Java puro (`scripts/test-local.ps1`):**
-   - `javac` compila `$PureSources` **sin `android.jar`**. Las 11 suites puras (`CameraConfig`, `SamsungModelDatabase`, `ShootingModeMap`, `OneUiAssistantGuide`, `CameraRecoveryEngine`, `SensorSelectionState`, `DynamicUiBuilder`, `CameraViewerMath`, `VideoRecordingState`, `DiagnosticProfileCodec`, `PlayStoreCompliancePolicy`) usan únicamente `java.*`.
-2. **Arquitectura Cero-Accesibilidad y Cumplimiento Play Store (`PlayStoreCompliancePolicy`):**
-   - `RearCaptureService` y `BIND_ACCESSIBILITY_SERVICE` fueron eliminados completamente. El rescate trasero opera mediante `ShootingMode 3` (Pro), `ShootingMode 36` (Video Pro), `ShootingMode 40` (`REAR_QR_DIRECT` sin overlay) y el visor nativo `Camera2` (`UniversalCameraController`).
-   - El manifiesto declara únicamente `CAMERA` y `RECORD_AUDIO` (opcional, degradable a video sin audio), con `android:allowBackup="false"`, cero `INTERNET` y cero permisos amplios de almacenamiento.
+1. **Límite estricto de pruebas en Java puro (`scripts/test.sh` y `scripts/test-local.ps1`):**
+   - Ambos scripts descubren automáticamente las clases de `app/src/main/java/com/s23plus/camera/` sin `import android` y ejecutan todas las suites `*Test.java` sin `android.jar`.
+2. **Arquitectura cero-accesibilidad y guardia de privacidad (`PrivacyPolicyGuard`):**
+   - Sin `AccessibilityService` ni overlays; el rescate trasero opera mediante `ShootingMode 3` (Pro), `ShootingMode 36` (Video Pro), `ShootingMode 40` (`REAR_QR_DIRECT`) y el visor `Camera2` (`UniversalCameraController`).
+   - El manifiesto declara únicamente `CAMERA`, `RECORD_AUDIO` (opcional, degradable a video sin audio) y `BIND_QUICK_SETTINGS_TILE`, con `android:allowBackup="false"`, cero `INTERNET`, cero dependencias de terceros y sin regla de 30 caracteres para el título.
 3. **Dual Package Alignment (`applicationId != namespace`):**
-   - `applicationId` público: `io.github.benedetto597.rescuecam` (libre de marcas registradas).
+   - `applicationId` público: `io.github.benedetto597.rescuecam`.
    - `namespace` interno Java: `com.s23plus.camera` (preserva compatibilidad de perfiles `.json` `schemaVersion = 1` y acciones `com.s23plus.camera.action.*`).
-   - En compilaciones directas sin Gradle (`scripts/build-local.ps1` y `release-apk.yml`), `aapt2 link` recibe el manifiesto temporal con `package="com.s23plus.camera"` y `--rename-manifest-package io.github.benedetto597.rescuecam --custom-package com.s23plus.camera`.
-4. **Android 16 (`targetSdk = 36`) & Edge-to-Edge:**
-   - `MainActivity` aplica `WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()` sin acumular padding y elimina el bloqueo de orientación `screenOrientation="portrait"` para pantallas grandes y plegables (`resizeableActivity="true"`).
+   - En compilaciones directas sin Gradle (`scripts/build-local.ps1`), `aapt2 link` renombra el paquete del manifiesto a `io.github.benedetto597.rescuecam` manteniendo `--custom-package com.s23plus.camera`.
+4. **Android 10–16 (`minSdk = 29`, `targetSdk = 36`) y Edge-to-Edge:**
+   - `MainActivity` aplica `WindowInsets` (con respaldo en API 29) sin bloqueo `portrait` (`resizeableActivity="true"`).
    - `MediaStoreSaver` guarda en `Pictures/RescueCam` (JPEG) y `Movies/RescueCam` (MP4) con `IS_PENDING = 1 -> 0`.
-5. **Seguridad de Firma y Artefactos Release:**
-   - `.gitignore` excluye `*.jks`, `*.keystore`, `*.p12`, `*.pk8`, `*.pem`, `keystore.properties`, `signing.properties` y `*.aab`.
-   - `app/build.gradle.kts` habilita R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) y jamás usa firma `debug` en `release`.
-   - `.github/workflows/release-apk.yml` (solo tag `v*`) y `.github/workflows/build-play-aab.yml` (solo `workflow_dispatch`) operan con triggers de costo `$0` y acciones nativas de Node.js 24 (`actions/checkout@v7`, `actions/setup-java@v6`, `gradle/actions/setup-gradle@v5` por licencia open-source, `actions/upload-artifact@v7` y `softprops/action-gh-release@v3`). El workflow de AAB compila y verifica con `jarsigner -verify` (`jar verified.`) el `.aab` firmado con limpieza en `$RUNNER_TEMP`.
+5. **Seguridad de firma y flujos CI/CD:**
+   - `.gitignore` excluye archivos de clave privada (`*.jks`, `*.keystore`, `*.p12`, `*.pk8`, `*.pem`), `keystore.properties` y `signing.properties`.
+   - `app/build.gradle.kts` habilita R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) y nunca firma `release` con `debug`.
+   - `release-apk.yml` compila con Gradle 8.11.1, valida secretos (`scripts/require-signing-env.sh`), limpia la clave en `if: always()` y verifica la APK firmada con `scripts/verify-apk.sh` contra `app/signing-certificate.sha256`.
 
 ---
 
-## 4. Próximos Pasos (Operación en Google Play Console)
+## 4. Próximos Pasos
 
-Hitos técnicos ya cerrados y verificados: GitHub Pages activo con portada `docs/index.html` y política `docs/privacy-policy.html` (`HTTP 200`), Upload Keystore externa + 4 GitHub Secrets configurados, AAB histórico `v2.1.0` firmado y verificado (run `46216223703`, `jarsigner` + `keytool -printcert`), y `docs/play-store-listing-kit.md` + gráficos validados en `docs/play-store-assets/`.
-
-Pendiente en compilación de publicación, dispositivo y consola:
-1. Generar y verificar el AAB firmado `v2.2.0` (`versionCode = 8`, `minSdk = 29`) mediante `scripts/build-aab-local.ps1` o `.github/workflows/build-play-aab.yml` (`jarsigner -verify` + `keytool -printcert`) cuando se decida publicar `v2.2.0`.
-2. Capturar al menos 2 capturas reales en teléfono (opcionalmente enmarcadas con `scripts/generate-play-assets.py --screenshots <dir> --frame-screenshots`).
-3. Cargar Store Listing, ícono, gráfico de funciones y formularios de App Content / Data Safety usando `docs/play-store-listing-kit.md` y la URL verificada `https://benedetto597.github.io/camera-rescue/privacy-policy.html`.
-4. Subir `app-release.aab` (`v2.2.0` una vez generado para Android 10+, o el histórico `v2.1.0` run `46216223703` para Android 11+) + `mapping.txt` a **Closed testing**, revisar el Pre-launch Report e iniciar la ventana continua de 14 días (Android 10+ desde la `v2.2.0`; la `v2.1.0` requiere Android 11+).
+1. **Página `/apoyar` (`bscode-gifts`): hecha.** En producción y en su `main` desde el 2026-12-26; `docs/support.html` lleva a ella.
+2. **Lentes sin probar en otros Samsung (decisión de Edgar):** en modelos distintos del S23+ la app muestra Principal y Zoom (IDs 56 y 52) como «Funciona» sin haberlas probado, porque solo la cámara de Samsung puede abrirlas.
+3. **Candidata en Galaxy S23+ (Tarea 7):** confirmar con Edgar dos copias de seguridad de la clave de firma, retirar `dist/camera-rescue-v2.1.0.apk` con su permiso, unir el PR con `ci.yml` en verde, lanzar `release-apk.yml` a mano (`workflow_dispatch`), verificar con `scripts/verify-apk.sh` y probar la APK candidata en el S23+ (`SM-S916U1`).
+4. **Etiqueta `v2.2.0` (solo con permiso de Edgar):** crear y subir únicamente la etiqueta `v2.2.0` (nunca `git push --tags`), verificar el Release con `scripts/verify-apk.sh` y comprobar la actualización encima de la candidata sin desinstalar.
+5. **Sitio del proyecto (Tarea 5):** ampliar `docs/index.html` en una rama aparte (`feat/sitio-2.2.0`) y unirlo justo después de publicar `v2.2.0`, añadiendo aviso de migración en la nota de `v2.1.0`.
+6. **Colaboración y siguientes versiones (Tareas 8, 9 y `v2.3.0`):** añadir `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, plantillas de issues, `.github/FUNDING.yml` y reporte de compatibilidad desde la app; después planificar `v2.3.0` (español e inglés y ficha para F-Droid desde `2027-05-12`).

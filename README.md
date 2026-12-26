@@ -1,48 +1,55 @@
 # Rescue Cam: Sensor Recovery
 
 [![Release APK](https://github.com/benedetto597/camera-rescue/actions/workflows/release-apk.yml/badge.svg)](https://github.com/benedetto597/camera-rescue/actions/workflows/release-apk.yml)
-[![Build Play AAB](https://github.com/benedetto597/camera-rescue/actions/workflows/build-play-aab.yml/badge.svg)](https://github.com/benedetto597/camera-rescue/actions/workflows/build-play-aab.yml)
+[![CI](https://github.com/benedetto597/camera-rescue/actions/workflows/ci.yml/badge.svg)](https://github.com/benedetto597/camera-rescue/actions/workflows/ci.yml)
 ![Java 17](https://img.shields.io/badge/Java-17-orange)
 ![Android API 29-36](https://img.shields.io/badge/Android-API%2029--36-3DDC84)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Offline Android camera diagnostic and recovery utility (`io.github.benedetto597.rescuecam`) that keeps Samsung Galaxy phones usable when a secondary rear lens fails. It probes available `Camera2` sensors on-device, routes around broken multi-camera groups using standalone HAL targets, and includes a zero-dependency `Camera2` + `MediaRecorder` viewfinder with **zero `INTERNET` and zero `AccessibilityService` permissions**.
+Offline, open-source Android utility (`io.github.benedetto597.rescuecam`) for Samsung Galaxy phones whose camera app fails when one secondary rear lens is damaged.
+It tests available `Camera2` sensors on-device, opens healthy lenses directly, and includes a zero-dependency `Camera2` + `MediaRecorder` viewfinder.
+It does not repair hardware and requires zero `INTERNET` and zero `AccessibilityService` permissions.
 
-> **Note:** This repository **supersedes [`camera-s23-plus-rescue`](https://github.com/benedetto597/camera-s23-plus-rescue)**, generalizing the original Galaxy S23+ proof-of-concept into a Play Store–ready, multi-device utility for Galaxy S9–S25, FE, Note 9–20, Z Fold/Flip 1–6, and A series.
->
-> **Independent Utility Disclaimer:** *Rescue Cam: Sensor Recovery* is an independent tool not affiliated with, authorized, endorsed, or connected with Samsung Electronics Co., Ltd. The terms "Samsung", "Galaxy", and "One UI" are used solely for descriptive hardware-compatibility purposes.
+[Download APK](https://github.com/benedetto597/camera-rescue/releases) · [Website](https://benedetto597.github.io/camera-rescue/) · [Support the project](https://benedetto597.github.io/camera-rescue/support.html?lang=en)
 
-![Rescue Cam: Sensor Recovery](docs/play-store-assets/feature-graphic-1024x500.png)
+![Rescue Cam: Sensor Recovery](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
-## Overview
+## Install
 
-When a secondary rear sensor (such as the 0.6x Ultra-Wide `IMX564` / `sensorId 2`) develops an EEPROM or I2C hardware fault on a multi-camera Samsung Galaxy device, conventional camera apps stop working—even when the 1x primary, 3x telephoto, and front sensors are completely healthy.
+Requires **Android 10+ (API 29+)** starting in `v2.2.0` (`v2.1.0` required Android 11+ / API 30+).
 
-- **Root cause in the HAL:** Samsung's camera HAL (`vendor.samsung.hardware.camera.provider`) exposes the public rear camera as logical multi-camera **`ID 0`** (`[2, 5, 6]`), while Samsung Camera's standard Photo mode opens internal logical **`device 20`** (`BACK_SEAMLESS_ZOOM` = `[58, 56, 52]`). During `InitializeOverrideSession()`, `isAvailableModule()` validates EEPROM calibration across **all grouped physical sensors at once**, aborting `ConfigureStreams()` whenever any single sub-module fails.
-- **How Rescue Cam routes around it:**
-  1. **On-device canary probing (`SensorScanner`):** Tests every public `Camera2` ID sequentially on a background `HandlerThread` with a 600 ms safety timeout and pairs the results with known standalone HAL bypass IDs from `SamsungModelDatabase`.
-  2. **Single-sensor native routing (`ShootingModeMap`):** Launches Samsung Camera directly into **Pro Photo (`ShootingMode 3`)**, **Pro Video (`ShootingMode 36`)**, or **1x QR Scanner (`ShootingMode 40`, `SCAN_QR_CODE`)**, which bind directly to standalone `CameraId.BACK` (`device 56`, 1x Main) and `CameraId.BACK_TELE` (`device 52`, 3x Tele) without initializing the broken Ultra-Wide sensor.
-  3. **Built-in universal `Camera2` viewfinder (`UniversalCameraController`):** Captures JPEG photos and MP4 videos directly from operational front (`ID 1`, `ID 3`) and public rear sensors, with zero accessibility services or screen overlays.
+1. Download `camera-rescue-vX.Y.Z.apk` (and optional `.sha256` checksum) from [GitHub Releases](https://github.com/benedetto597/camera-rescue/releases).
+2. **Upgrading from `v2.1.0`:** `v2.1.0` was signed with a temporary key, so Android will reject an in-place update once. Export your profile in the app, uninstall `v2.1.0`, install `v2.2.0`, restore the backup from **Ajustes → Copia del diagnóstico**, and tap **Revisar mi cámara**. The `v2.1.0` lens check reported working lenses as damaged, so its results are not restored. Your photos and videos remain on the device.
+3. **Updates with Obtainium:** add the repository URL `https://github.com/benedetto597/camera-rescue` in [Obtainium](https://github.com/ImranR98/Obtainium) to track new GitHub Releases APKs.
+4. **Verify signature and checksum:** compare `apksigner verify --print-certs` against the permanent certificate SHA-256 fingerprint (also stored in [`app/signing-certificate.sha256`](app/signing-certificate.sha256)):
 
-Detailed technical documentation in [`docs/`](docs/): [Hardware Diagnosis](docs/hardware-diagnosis.md) · [Software Architecture](docs/architecture.md) · [Roadmap & Compatibility Matrix](docs/ROADMAP.md) · [Play Store Readiness Guide](docs/play-store-readiness.md) · [Static Privacy Policy](docs/privacy-policy.html) · [Security Policy](SECURITY.md).
+```text
+F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17
+```
 
-## Features
+```bash
+sha256sum -c camera-rescue-vX.Y.Z.apk.sha256
+apksigner verify --print-certs camera-rescue-vX.Y.Z.apk
+```
 
-- **On-device sensor diagnostics (`SensorScanner` + `SamsungModelDatabase`):** Probes public `Camera2` IDs with non-blocking canary opens, classifies each sensor (`HEALTHY`, `DAMAGED`, `HAL_PRIVATE`, `UNKNOWN`), and matches device profiles across Galaxy S9–S25, FE, Note 9–20, Z Fold/Flip 1–6, and A series.
-- **Dynamic lens selection & adaptive UI (`SensorSelectionState` + `DynamicUiBuilder`):** Excludes damaged sensors from rescue actions, dynamically builds rear rescue cards, publishes up to 4 dynamic launcher shortcuts (`RescueShortcutManager`), and exposes a Quick Settings Tile (`CameraRescueTileService`).
-- **One UI–aware intent routing (`ShootingModeMap` + `OneUiSystemBridge`):** Detects One UI `2.x` through `8+` (via `SEM_PLATFORM_INT` with `SDK_INT` fallback) and launches Pro Photo (`ShootingMode 3`), Pro Video (`ShootingMode 36`), and direct 1x QR isolation (`ShootingMode 40`) using ordered Intent fallback variants.
-- **Universal `Camera2` viewfinder (`UniversalCameraController` + `CameraViewerMath` + `ViewfinderGridOverlay`):**
-  - Supports operational front and public rear lenses, automatically falling back to the front camera if a public rear sensor triggers a HAL error.
-  - Safe digital zoom (`CONTROL_ZOOM_RATIO` on API 30+ with `SCALER_CROP_REGION` fallback), exposure compensation (EV), flash/torch (`Off`, `Auto`, `On`, `Torch`), countdown timer (`Off`, `3s`, `5s`, `10s`), and framing guides (`Off`, `3x3`, `Crosshair`).
-  - Mechanical variable aperture control (`LENS_APERTURE` `f/1.5` ↔ `f/2.4` ↔ `Auto`) on supported hardware (Galaxy S9/S10/Note 9–10).
-- **Transactional JPEG & MP4 capture (`MediaStoreSaver` + `VideoRecordingState`):** Saves 95%-quality JPEGs to `Pictures/RescueCam` and H.264/AAC MP4 videos to `Movies/RescueCam` using atomic `IS_PENDING` MediaStore writes. Requests `RECORD_AUDIO` only when starting video and cleanly degrades to video-only MP4 if denied.
-- **4-stage HAL lockup recovery & One UI assistant (`CameraRecoveryEngine` + `OneUiAssistantGuide`):** Detects rapid crash returns (`<= 2500 ms`) and Camera2 lockup codes (`1..5`), escalating across 4 stages (primary Pro retry → alternate Pro variant → 1x QR isolation → Samsung Camera App Info) after a 350 ms bus cooldown. Includes a collapsible 4-step guide for One UI *Settings to keep* and *Side button* double-press setup.
-- **Offline `.json` profile export/import (`DiagnosticProfileCodec`):** Strict pure-Java RFC-8259 JSON codec (no `org.json`) using Storage Access Framework (SAF) with schema, size (256 KiB), depth, and action-allowlist validation.
-- **Privacy & Android 16 Play Store compliance (`PlayStoreCompliancePolicy`):** `targetSdk = 36` with edge-to-edge `WindowInsets`, adaptive large-screen/foldable resizing, R8/ProGuard shrinking, `allowBackup="false"`, zero third-party dependencies, zero `INTERNET`, and zero `AccessibilityService`.
+## Using the app
 
-## Architecture
+The interface is in Spanish (English is planned for `v2.3.0`) and has three screens:
 
-The pipeline discovers public `Camera2` IDs alongside model-specific standalone HAL IDs, probes hardware health on a background thread, excludes faulty modules, and routes capture through either the built-in `Camera2` viewfinder or native single-sensor Samsung Camera modes.
+- **Inicio:** checks each lens and offers what still works: photo, video, QR, or unblocking the camera.
+- **Cámara:** built-in viewfinder with zoom, flash, timer, exposure, grid, and video.
+- **Ajustes:** side-button guide, shortcuts, lens selection, backup, and technical details.
+
+## Compatibility
+
+- **Verified on real hardware:** Samsung Galaxy S23+ (`SM-S916U1`) only.
+- **Expected, untested on real devices:** other Samsung Galaxy S9–S25, FE, Note 9–20, Z Fold/Flip 1–6, and A-series models running Android 10+ (`SamsungModelDatabase` heuristics).
+
+See the full compatibility matrix in [`docs/ROADMAP.md`](docs/ROADMAP.md), the HAL analysis in [`docs/hardware-diagnosis.md`](docs/hardware-diagnosis.md), and module details in [`docs/architecture.md`](docs/architecture.md).
+
+## How it works
+
+When a secondary rear lens (such as the 0.6x Ultra-Wide `IMX564` / `sensorId 2`) fails with an EEPROM or I2C fault, Samsung's multi-camera HAL validates all grouped rear sensors together (`ID 0` / internal `device 20`), blocking healthy lenses too. Rescue Cam probes public `Camera2` IDs on-device, excludes damaged modules, launches standalone single-sensor Samsung Camera modes (Pro Photo, Pro Video, 1x QR), and provides a built-in `Camera2` viewfinder for operational front and public rear sensors.
 
 ```mermaid
 flowchart TD
@@ -52,7 +59,7 @@ flowchart TD
     end
 
     subgraph PROBE["2. Health Probe (SensorScanner)"]
-        CANARY["Background HandlerThread<br/>openCamera() canary probe (600 ms timeout)"]
+        CANARY["Background HandlerThread<br/>openCamera() canary probe (2 s timeout)"]
         CLASS{"Classify DiscoveredSensor"}
         OK["HEALTHY<br/>Public front (1, 3) or working rear"]
         BAD["DAMAGED<br/>Error / disconnect / HAL timeout<br/>(e.g. logical 0, Ultra-Wide 2)"]
@@ -104,161 +111,63 @@ flowchart TD
 | `52` | Internal standalone (3x) | Rear | `S5K3K1` (`sensorId 1`) | Operational | `ShootingMode 3 / 36` |
 | `1`, `3` | Public physical (12 MP / 8.6 MP) | Front | `S5K3LU` (`sensorId 3`) | Operational | `UniversalCameraController` |
 
-### Core modules
+## Build and test
 
-| Module | Role |
-| --- | --- |
-| `SensorScanner`, `DiscoveredSensor`, `SensorHealth` | Non-blocking `Camera2` canary probing and health classification |
-| `SamsungModelDatabase`, `ShootingModeMap`, `OneUiSystemBridge` | Device profile catalog, One UI detection, and ordered native camera Intent launcher |
-| `SensorSelectionState`, `DynamicUiBuilder`, `RescueActionSpec` | Pure-Java sensor filtering, adaptive card specs, and shortcut generation |
-| `UniversalCameraController`, `CameraViewerMath`, `VideoRecordingState`, `ViewfinderGridOverlay` | In-app `Camera2` + `MediaRecorder` viewfinder, zoom/EV/flash/aperture math, and MP4 state machine |
-| `CameraRecoveryEngine`, `OneUiAssistantGuide` | 4-stage HAL lockup recovery planner and persistent 4-step One UI setup assistant |
-| `MediaStoreSaver`, `DiagnosticProfileCodec`, `RescuePreferences` | Atomic `IS_PENDING` MediaStore I/O, strict pure-Java JSON SAF codec, and local preferences |
-| `PlayStoreCompliancePolicy` | Pure-Java policy audit for permissions, branding, SDK levels, and offline Data Safety summary |
-
-## Tech stack
-
-| Layer | Technology |
-| --- | --- |
-| Language | Java 17 (`sourceCompatibility` & `targetCompatibility = 17`) |
-| Platform & SDK | Android SDK (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 29` / Android 10+ starting in `v2.2.0`; `v2.1.0` requires `minSdk = 30` / Android 11+), zero third-party dependencies (`android.useAndroidX=false`) |
-| Camera & Media | `android.hardware.camera2`, `MediaRecorder`, `ImageReader`, `TextureView`, `MediaStore` (`IS_PENDING`), Storage Access Framework (SAF) |
-| System Integration | `TileService` (Quick Settings), `ShortcutManager` (App Shortcuts), Samsung Camera & One UI Settings Intents |
-| Build & Packaging | Gradle 8.11.1 + Android Gradle Plugin 8.9.1 (Kotlin DSL), R8/ProGuard shrinking, SDK CLI scripts (`aapt2`, `d8`, `zipalign`, `apksigner`) |
-| Testing | 11 pure-Java unit test suites compiled and executed directly via `javac` / `java` |
-| CI / CD | GitHub Actions: [`.github/workflows/release-apk.yml`](.github/workflows/release-apk.yml) (tagged `v*` APK) and [`.github/workflows/build-play-aab.yml`](.github/workflows/build-play-aab.yml) (manual Play Store AAB) |
-
-## Getting started
-
-### Prerequisites
-
-- **To install:** **Android 10+ (API 29+)** starting in `v2.2.0`; `v2.1.0` requires **Android 11+ (API 30+)**.
-- **To build from source:** JDK 17+ (`JAVA_HOME`; Gradle `8.11.1` requires JDK 17–23), Android SDK (`ANDROID_HOME` or `ANDROID_SDK_ROOT`, defaulting on Windows to `%LOCALAPPDATA%\Android\Sdk`, with `platforms;android-36` and `build-tools;36.0.0`), and Gradle `8.11.1+` (this repository does not check in a `gradlew` wrapper).
-
-### Option 1: Install from GitHub Releases APK
-
-1. Download `camera-rescue-vX.Y.Z.apk` (and optional `.sha256` checksum) from [GitHub Releases](https://github.com/benedetto597/camera-rescue/releases), where `X.Y.Z` is the downloaded version.
-2. Verify the checksum and install on your device via ADB (or open the APK directly on the phone):
+**Prerequisites:** JDK 17+ (`JAVA_HOME`), Android SDK (`ANDROID_HOME`, `platforms;android-36`, `build-tools;36.0.0`), and Gradle 8.11.1 (this repository does not check in `gradlew`).
 
 ```bash
-sha256sum -c camera-rescue-vX.Y.Z.apk.sha256
-adb install -r camera-rescue-vX.Y.Z.apk
+# Run all pure-Java unit test suites (Linux / macOS / Git Bash)
+bash scripts/test.sh
+
+# Lint and build a debug APK with Gradle
+gradle lintRelease assembleDebug --no-daemon
 ```
-
-### Option 2: Build from source with Gradle
-
-```bash
-git clone https://github.com/benedetto597/camera-rescue.git
-cd camera-rescue
-
-# Ensure ANDROID_HOME points to your Android SDK (with platforms;android-36 and build-tools;36.0.0)
-gradle assembleDebug --no-daemon
-
-# Install the debug APK on a connected device
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-To build a release Android App Bundle (`.aab`) with signing configured (see [Configuration](#configuration)):
-
-```bash
-gradle bundleRelease --no-daemon --stacktrace
-jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab
-```
-
-### Option 3: Local Windows PowerShell build scripts
-
-On Windows, the repository also provides self-contained SDK CLI scripts that resolve tools from `JAVA_HOME` (or `PATH`) and `ANDROID_HOME` / `ANDROID_SDK_ROOT` (or `%LOCALAPPDATA%\Android\Sdk`), run all unit tests, compile/align/sign the APK (or Gradle AAB), and verify `apksigner` + `aapt2 dump badging`:
 
 ```powershell
-# Build, sign, and verify APK -> dist\camera-rescue-v2.2.0.apk
-powershell -ExecutionPolicy Bypass -File .\scripts\build-local.ps1
-adb install -r .\dist\camera-rescue-v2.2.0.apk
+# Windows: run all pure-Java unit test suites
+powershell -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 
-# Build and verify a signed release AAB -> app\build\outputs\bundle\release\app-release.aab
-powershell -ExecutionPolicy Bypass -File .\scripts\build-aab-local.ps1
+# Windows: direct SDK CLI build -> dist\camera-rescue-v2.2.0.apk
+powershell -ExecutionPolicy Bypass -File .\scripts\build-local.ps1
 ```
 
-## Configuration
+## Release signing
 
-Release signing is read from environment variables first, falling back to an untracked `keystore.properties` file in the repo root (`.gitignore` excludes `*.jks`, `*.keystore`, `*.p12`, `keystore.properties`, and `*.aab`). Never commit keystores or signing credentials.
+Release builds read signing credentials from environment variables first, falling back to an untracked `keystore.properties` file in the repository root. Never commit keystores or credentials.
 
 | Environment variable | `keystore.properties` key | Purpose |
 | --- | --- | --- |
-| `ANDROID_KEYSTORE_PATH` | `storeFile` | Path to the external upload keystore (`.jks` / `.keystore`) |
+| `ANDROID_KEYSTORE_PATH` | `storeFile` | Path to the release keystore (`.jks` / `.keystore`) |
 | `ANDROID_KEYSTORE_PASSWORD` | `storePassword` | Keystore password |
-| `ANDROID_KEY_ALIAS` | `keyAlias` | Upload key alias |
+| `ANDROID_KEY_ALIAS` | `keyAlias` | Release key alias |
 | `ANDROID_KEY_PASSWORD` | `keyPassword` | Key password |
-| `ANDROID_KEYSTORE_BASE64` | *(GitHub Actions Secret only)* | Base64-encoded upload keystore decoded into `$RUNNER_TEMP` and deleted in `if: always()` |
+| `ANDROID_KEYSTORE_BASE64` | *(GitHub Actions Secret only)* | Base64 keystore decoded into `$RUNNER_TEMP` and deleted in `if: always()` |
 
-## Testing
-
-All core business logic is written in pure Java (zero `android.*` imports) and covered by **11 unit test suites** under `app/src/test/java/com/s23plus/camera/`:
-
-```powershell
-# Windows (PowerShell)
-powershell -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
-```
+In CI (`.github/workflows/release-apk.yml`), [`scripts/require-signing-env.sh`](scripts/require-signing-env.sh) stops the build if any signing secret is missing, and [`scripts/verify-apk.sh`](scripts/verify-apk.sh) checks the signed APK against [`app/signing-certificate.sha256`](app/signing-certificate.sha256), version metadata, non-debuggable status, and allowed permissions:
 
 ```bash
-# Linux / macOS (matches CI)
-mkdir -p build/test-classes
-javac -encoding UTF-8 -d build/test-classes \
-  app/src/main/java/com/s23plus/camera/{CameraConfig,SamsungModelDatabase,ShootingModeMap,OneUiAssistantGuide,CameraRecoveryEngine,SensorHealth,DiscoveredSensor,RescueActionSpec,SensorSelectionState,DynamicUiBuilder,CameraViewerMath,VideoRecordingState,DiagnosticProfileCodec,PlayStoreCompliancePolicy}.java \
-  app/src/test/java/com/s23plus/camera/*.java
-
-for suite in CameraConfigTest SamsungModelDatabaseTest ShootingModeMapTest \
-  OneUiAssistantGuideTest CameraRecoveryEngineTest SensorSelectionStateTest \
-  DynamicUiBuilderTest CameraViewerMathTest VideoRecordingStateTest \
-  DiagnosticProfileCodecTest PlayStoreCompliancePolicyTest; do
-  java -cp build/test-classes "com.s23plus.camera.${suite}"
-done
+bash scripts/verify-apk.sh dist/camera-rescue-v2.2.0.apk 2.2.0 8
 ```
 
-## Security & privacy
+## Privacy
 
-- **100% offline:** `AndroidManifest.xml` omits `INTERNET`, `ACCESS_NETWORK_STATE`, and location permissions; zero analytics or third-party SDKs exist in the APK.
-- **Zero-accessibility architecture:** Declares only `CAMERA`, optional `RECORD_AUDIO` (for MP4 audio), and `BIND_QUICK_SETTINGS_TILE`; `BIND_ACCESSIBILITY_SERVICE` and overlay permissions are prohibited and verified absent in CI badging checks.
-- **Scoped storage & no cloud backup:** Writes exclusively via `MediaStore` (`IS_PENDING`) and SAF `.json` picker, with `android:allowBackup="false"`. See [`SECURITY.md`](SECURITY.md) and [`docs/privacy-policy.html`](docs/privacy-policy.html).
+- **100% offline:** declares no `INTERNET`, no network state, and no location permissions; zero third-party SDKs, analytics, or ads.
+- **Minimal permissions:** only `CAMERA`, optional `RECORD_AUDIO` (degrades to video-only MP4 if denied), and `BIND_QUICK_SETTINGS_TILE`. No `AccessibilityService` or overlays.
+- **Local storage only:** saves JPEGs to `Pictures/RescueCam`, MP4s to `Movies/RescueCam`, and optional `.json` profiles via SAF, with `android:allowBackup="false"`.
 
-## Project structure
+See [`SECURITY.md`](SECURITY.md) and [`docs/privacy-policy.html`](docs/privacy-policy.html).
 
-```text
-camera-rescue/
-├── .github/workflows/
-│   ├── release-apk.yml          # Builds, verifies, and publishes tagged (v*) APKs to GitHub Releases
-│   └── build-play-aab.yml       # Manual workflow_dispatch pipeline for signed Play Store AAB + R8 mapping
-├── app/
-│   ├── build.gradle.kts         # Android app config (API 29..36, Java 17, R8/ProGuard, signing)
-│   ├── proguard-rules.pro       # Keep rules for MainActivity, TileService, and serialized enums
-│   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml  # Minimal permissions (no INTERNET, no AccessibilityService)
-│       │   ├── java/com/s23plus/camera/  # 23 Java classes: scanner, router, Camera2 viewer, codec, policy
-│       │   └── res/             # Adaptive launcher icons, shortcut icons, Quick Settings tile drawable
-│       └── test/java/com/s23plus/camera/ # 11 pure-Java unit test suites
-├── docs/
-│   ├── architecture.md          # Detailed module diagram and responsibilities
-│   ├── hardware-diagnosis.md    # Galaxy S23+ CHI/CamX HAL logcat & sensor ID analysis
-│   ├── index.html               # Static bilingual GitHub Pages landing page
-│   ├── play-store-readiness.md  # ADR, Data Safety matrix, API 36 compliance, and signing runbook
-│   ├── privacy-policy.html      # Static bilingual privacy policy (served on GitHub Pages)
-│   ├── play-store-assets/       # Verified store icon (512x512) and feature graphic (1024x500)
-│   └── ROADMAP.md               # Version milestones (v1.0.1 -> v2.2.0) and Galaxy compatibility matrix
-├── scripts/
-│   ├── common.ps1               # Shared JAVA_HOME and ANDROID_HOME / ANDROID_SDK_ROOT resolvers
-│   ├── test-local.ps1           # Compiles and runs all 11 pure-Java test suites locally
-│   ├── build-local.ps1          # Direct SDK CLI build, sign, and apksigner/aapt2 APK verification
-│   ├── build-aab-local.ps1      # Git secret audit + Gradle bundleRelease + jarsigner verification
-│   └── generate-play-assets.py  # Generates and validates Play Store graphic assets
-├── SECURITY.md                  # Threat model, least-privilege rules, and signing policy
-└── LICENSE                      # MIT License
-```
+## Support the project
 
-## Roadmap
+Rescue Cam is free and open source, with no ads, in-app prompts, or paid features. Voluntary donations are accepted via the external support page: https://benedetto597.github.io/camera-rescue/support.html?lang=en. Opening it uses your browser; the app sends no data.
 
-- Capture real-device phone screenshots for the Play Store Closed Testing track (Android 10+ starting in `v2.2.0`; `v2.1.0` requires Android 11+).
-- Expand hardware-verified `SamsungModelDatabase` profiles from community `.json` diagnostic exports across additional Galaxy A, S, and Z generations.
-- Add optional localized UI strings (English / Spanish) alongside the existing bilingual privacy policy.
+## How this was made
+
+Written with AI assistance (Claude and Gemini) and human review.
+
+---
+
+**Independent Utility Disclaimer:** *Rescue Cam: Sensor Recovery* is an independent tool not affiliated with, authorized, endorsed, or connected with Samsung Electronics Co., Ltd. The terms "Samsung", "Galaxy", and "One UI" are used solely for descriptive hardware-compatibility purposes.
 
 ## License
 

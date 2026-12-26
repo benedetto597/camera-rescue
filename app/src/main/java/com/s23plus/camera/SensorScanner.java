@@ -39,11 +39,17 @@ public final class SensorScanner {
         void onScanError(String errorMessage);
     }
 
+    /** Margen para abrir una lente; en frío una sana puede pasar de medio segundo. */
+    private static final long PROBE_TIMEOUT_MS = 2000L;
+    /** Tiempo que se sigue atendiendo a una lente lenta, para cerrarla si llega a abrir. */
+    private static final long LATE_CALLBACK_GRACE_MS = 10_000L;
+
     private final Context context;
     private final CameraManager cameraManager;
     private final Handler mainHandler;
     private HandlerThread scannerThread;
     private Handler backgroundHandler;
+    private Handler callbackHandler;
     private final AtomicBoolean isScanning = new AtomicBoolean(false);
 
     public SensorScanner(Context context) {
@@ -205,7 +211,7 @@ public final class SensorScanner {
         } catch (Exception ignored) {
         }
 
-        // Prueba Canary de apertura con Timeout de seguridad de 600 ms
+        // Este hilo se queda esperando: la respuesta de la cámara debe llegar por otro o nunca se vería.
         final CountDownLatch latch = new CountDownLatch(1);
         final AtomicReference<SensorHealth> healthRef = new AtomicReference<>(SensorHealth.UNKNOWN);
         final AtomicReference<String> detailRef = new AtomicReference<>("");
@@ -244,11 +250,11 @@ public final class SensorScanner {
                     }
                     latch.countDown();
                 }
-            }, backgroundHandler);
+            }, callbackHandler);
 
-            boolean finished = latch.await(600, TimeUnit.MILLISECONDS);
+            boolean finished = latch.await(PROBE_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             if (!finished) {
-                // Si la sesión tardó más de 600ms suele ser bloqueo por hardware averiado en cámara multi-lente
+                // Sin respuesta en ese margen suele ser hardware averiado
                 healthRef.set(SensorHealth.DAMAGED);
                 detailRef.set("Timeout esperando respuesta del sensor (bloqueo HAL)");
             }
@@ -291,6 +297,9 @@ public final class SensorScanner {
             scannerThread = new HandlerThread("SensorScannerThread");
             scannerThread.start();
             backgroundHandler = new Handler(scannerThread.getLooper());
+            HandlerThread callbackThread = new HandlerThread("SensorScannerCallbacks");
+            callbackThread.start();
+            callbackHandler = new Handler(callbackThread.getLooper());
         }
     }
 
@@ -304,6 +313,9 @@ public final class SensorScanner {
             }
             scannerThread = null;
             backgroundHandler = null;
+            Looper callbackLooper = callbackHandler.getLooper();
+            callbackHandler.postDelayed(callbackLooper::quitSafely, LATE_CALLBACK_GRACE_MS);
+            callbackHandler = null;
         }
     }
 }

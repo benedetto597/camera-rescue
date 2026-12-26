@@ -20,14 +20,13 @@ public final class CameraConfigTest {
     }
 
     private static void testAppBrandingAndShortLabels() {
-        assertEquals("Rescue Cam: Sensor Recovery", CameraConfig.APP_TITLE, "APP_TITLE debe ser marca neutral Play Store");
-        assertTrue(CameraConfig.APP_TITLE.length() <= 30, "APP_TITLE no debe exceder 30 caracteres");
+        assertEquals("Rescue Cam: Sensor Recovery", CameraConfig.APP_TITLE, "APP_TITLE debe ser marca neutral");
         assertEquals("Rescue Cam", CameraConfig.APP_SHORT_NAME, "APP_SHORT_NAME debe ser Rescue Cam");
         assertEquals("2.2.0", CameraConfig.APP_VERSION, "APP_VERSION debe ser 2.2.0");
         assertEquals(8, CameraConfig.APP_VERSION_CODE, "APP_VERSION_CODE debe ser 8");
-        assertEquals("io.github.benedetto597.rescuecam", CameraConfig.PLAY_APPLICATION_ID,
-                "PLAY_APPLICATION_ID debe ser io.github.benedetto597.rescuecam");
-        assertEquals(36, CameraConfig.TARGET_PLAY_SDK, "TARGET_PLAY_SDK debe ser 36");
+        assertEquals("io.github.benedetto597.rescuecam", CameraConfig.APPLICATION_ID,
+                "APPLICATION_ID debe ser io.github.benedetto597.rescuecam");
+        assertEquals(36, CameraConfig.TARGET_SDK, "TARGET_SDK debe ser 36");
         assertEquals("https://benedetto597.github.io/camera-rescue/privacy-policy.html",
                 CameraConfig.PRIVACY_POLICY_URL, "PRIVACY_POLICY_URL incorrecta");
         assertTrue(CameraConfig.TRADEMARK_DISCLAIMER != null
@@ -40,12 +39,6 @@ public final class CameraConfigTest {
         assertTrue(CameraConfig.BTN_REAR_PRO_SHORT.length() <= 24, "Nombre corto de boton Pro debe ser conciso");
         assertTrue(CameraConfig.BTN_REAR_QR_SHORT.length() <= 26, "Nombre corto de boton QR debe ser conciso");
         assertTrue(CameraConfig.BTN_REAR_VIDEO_SHORT.length() <= 24, "Nombre corto de boton Video debe ser conciso");
-        assertTrue(CameraConfig.TECH_DESC_REAR_PRO.contains("ID 56") && CameraConfig.TECH_DESC_REAR_PRO.contains("ID 52"),
-                "Descripcion tecnica Pro debe documentar sensores ID 56 e ID 52");
-        assertTrue(CameraConfig.TECH_DESC_REAR_QR.contains("SCAN_QR_CODE")
-                        && !CameraConfig.TECH_DESC_REAR_QR.contains("RearCaptureService")
-                        && !CameraConfig.TECH_DESC_REAR_QR.contains("HUD flotante"),
-                "Descripcion tecnica QR debe documentar SCAN_QR_CODE sin RearCaptureService ni HUD flotante");
         assertTrue(CameraConfig.TECH_DESC_FRONT.contains("S5K3LU")
                         && CameraConfig.TECH_DESC_FRONT.contains("Pictures/RescueCam"),
                 "Descripcion tecnica Frontal debe documentar sensor S5K3LU y Pictures/RescueCam");
@@ -92,26 +85,10 @@ public final class CameraConfigTest {
         assertEquals("com.s23plus.camera.action.OPEN_INTEGRATED_VIEWER",
                 CameraConfig.ACTION_OPEN_INTEGRATED_VIEWER,
                 "ACTION_OPEN_INTEGRATED_VIEWER incorrecta");
-        assertEquals("Foto", CameraConfig.BTN_VIEWER_PHOTO_SHORT,
-                "BTN_VIEWER_PHOTO_SHORT incorrecto");
-        assertEquals("Grabar MP4", CameraConfig.BTN_VIEWER_VIDEO_SHORT,
-                "BTN_VIEWER_VIDEO_SHORT incorrecto");
-        assertEquals("Detener", CameraConfig.BTN_VIEWER_VIDEO_STOP_SHORT,
-                "BTN_VIEWER_VIDEO_STOP_SHORT incorrecto");
         assertEquals(1, CameraConfig.PROFILE_SCHEMA_VERSION,
                 "PROFILE_SCHEMA_VERSION debe ser 1");
         assertEquals(600L, CameraConfig.MIN_VALID_VIDEO_DURATION_MS,
                 "MIN_VALID_VIDEO_DURATION_MS debe ser 600L");
-
-        String desc = CameraConfig.TECH_DESC_UNIVERSAL_VIEWER;
-        assertTrue(desc != null && !desc.trim().isEmpty(), "TECH_DESC_UNIVERSAL_VIEWER no debe estar vacio");
-        assertTrue(desc.contains("Camera2"), "TECH_DESC_UNIVERSAL_VIEWER debe mencionar Camera2");
-        assertTrue(desc.contains("CONTROL_ZOOM_RATIO") && desc.contains("SCALER_CROP_REGION"),
-                "TECH_DESC_UNIVERSAL_VIEWER debe documentar estrategias de zoom");
-        assertTrue(desc.contains("LENS_APERTURE") && desc.contains("f/1.5") && desc.contains("f/2.4"),
-                "TECH_DESC_UNIVERSAL_VIEWER debe documentar apertura dual S9/S10/Note 9-10");
-        assertTrue(desc.contains("Pictures/RescueCam") && desc.contains("Movies/RescueCam"),
-                "TECH_DESC_UNIVERSAL_VIEWER debe documentar rutas JPEG y MP4 en RescueCam");
     }
 
     private static void testCameraIdsAndConstants() {

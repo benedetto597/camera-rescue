@@ -5,10 +5,10 @@
 ## 1. Estado Actual Verificado
 
 - **Orientación del proyecto:** Rescue Cam ya no se publicará en Google Play (nunca llegó a estar disponible ahí) y pasa a ser una app gratuita de código abierto distribuida como APK en GitHub Releases (actualizable con Obtainium), sin tiendas de pago. F-Droid se solicitará desde `2027-05-12` y el soporte español/inglés llegará en `v2.3.0`.
-- **Última versión publicada:** `v2.1.0` (`versionCode = 7`, `minSdk = 30` / Android 11+). La APK publicada en GitHub Releases se firmó con una clave temporal (`[CI-EPHEMERAL-SIGN]`) que ya no existe; por eso, quien tenga `v2.1.0` deberá exportar su perfil, desinstalar e instalar `v2.2.0` una sola vez.
-- **Versión en preparación (sin etiquetar ni publicar):** `v2.2.0` (`versionCode = 8`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `minSdk = 29` / Android 10+, `targetSdk = 36`, `compileSdk = 36`).
+- **Última versión publicada:** `v2.2.0` (2026-12-26, commit `81756b5`; `versionCode = 8`, `applicationId = io.github.benedetto597.rescuecam`, `namespace = com.s23plus.camera`, `minSdk = 29` / Android 10+, `targetSdk = 36`, `compileSdk = 36`). Es la primera con la clave permanente.
+- **Anterior:** `v2.1.0` (`versionCode = 7`, Android 11+), firmada con una clave temporal que ya no existe. Quien la tenga debe exportar su perfil, desinstalarla e instalar la `v2.2.0` una sola vez.
 - **Título público:** `Rescue Cam: Sensor Recovery` (nombre corto `Rescue Cam`).
-- **Tareas 1, 2, 3, 4, 4A, 4B y 6 del plan `v2.2.0` aplicadas en la rama `feat/open-source-2.2.0`:**
+- **Tareas 1, 2, 3, 4, 4A, 4B y 6 del plan `v2.2.0` unidas en `main` (PR 1):**
   - `scripts/test.sh` y `scripts/test-local.ps1` descubren automáticamente las fuentes Java puras y ejecutan todas las suites unitarias (`PrivacyPolicyGuardTest` incluida).
   - `.github/workflows/ci.yml` ejecuta pruebas unitarias, `gradle lintRelease` y `assembleDebug` en `pull_request`, `push` a `main` y `workflow_dispatch`.
   - `.github/workflows/release-apk.yml` compila con Gradle 8.11.1, exige los 4 secretos de firma mediante `scripts/require-signing-env.sh`, elimina claves temporales, verifica la APK con `scripts/verify-apk.sh` contra `app/signing-certificate.sha256` y exige `docs/releases/v<versión>.md` para publicar con etiqueta `v*`.
@@ -19,7 +19,7 @@
   - Notas de lanzamiento creadas en [`docs/releases/v2.2.0.md`](releases/v2.2.0.md) y documentación actualizada (`README.md`, `SECURITY.md`, `docs/ROADMAP.md`, `docs/architecture.md`).
 - **Firma permanente y secretos CI:** huella pública SHA-256 en [`app/signing-certificate.sha256`](../app/signing-certificate.sha256) (`F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`) y 4 GitHub Secrets configurados (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Cero contraseñas, contenido de keystore ni rutas privadas en Git.
 - **GitHub Pages:** habilitado en `main` (`/docs`), sirviendo `docs/index.html` (`https://benedetto597.github.io/camera-rescue/`) y `docs/privacy-policy.html` (`https://benedetto597.github.io/camera-rescue/privacy-policy.html`).
-- **Pendiente de retiro en Git (con permiso de Edgar):** `dist/camera-rescue-v2.1.0.apk` sigue en el repo hasta la tarea 7 (no coincide con la APK publicada en Releases).
+- **Pendiente de retiro en Git (con permiso de Edgar):** `dist/camera-rescue-v2.1.0.apk` sigue en el repo y no coincide con la APK publicada en Releases.
 - **Verificación en hardware real:** únicamente el Samsung Galaxy S23+ (`SM-S916U1`) está verificado en hardware real; el resto de modelos del catálogo está sin probar en teléfono.
 
 ---
@@ -63,7 +63,7 @@
 
 1. **Página `/apoyar` (`bscode-gifts`): hecha.** En producción y en su `main` desde el 2026-12-26; `docs/support.html` lleva a ella.
 2. **Lentes sin probar en otros Samsung (decisión de Edgar):** en modelos distintos del S23+ la app muestra Principal y Zoom (IDs 56 y 52) como «Funciona» sin haberlas probado, porque solo la cámara de Samsung puede abrirlas.
-3. **Candidata en Galaxy S23+ (Tarea 7):** confirmar con Edgar dos copias de seguridad de la clave de firma, retirar `dist/camera-rescue-v2.1.0.apk` con su permiso, unir el PR con `ci.yml` en verde, lanzar `release-apk.yml` a mano (`workflow_dispatch`), verificar con `scripts/verify-apk.sh` y probar la APK candidata en el S23+ (`SM-S916U1`).
-4. **Etiqueta `v2.2.0` (solo con permiso de Edgar):** crear y subir únicamente la etiqueta `v2.2.0` (nunca `git push --tags`), verificar el Release con `scripts/verify-apk.sh` y comprobar la actualización encima de la candidata sin desinstalar.
-5. **Sitio del proyecto (Tarea 5):** ampliar `docs/index.html` en una rama aparte (`feat/sitio-2.2.0`) y unirlo justo después de publicar `v2.2.0`, añadiendo aviso de migración en la nota de `v2.1.0`.
+3. **Clave de firma:** Edgar debe confirmar que tiene dos copias en lugares distintos; la `v2.2.0` se publicó sin esa confirmación por escrito.
+4. **Release `v2.2.0`: hecho.** APK descargada del Release y verificada con `scripts/verify-apk.sh`; la misma compilación se probó en un emulador Android 17. Próximas etiquetas: subir solo la etiqueta concreta, nunca `git push --tags`.
+5. **Sitio del proyecto (Tarea 5):** ampliar `docs/index.html` en una rama aparte (`feat/sitio-2.2.0`) y añadir el aviso de migración en la nota de `v2.1.0`.
 6. **Colaboración y siguientes versiones (Tareas 8, 9 y `v2.3.0`):** añadir `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, plantillas de issues, `.github/FUNDING.yml` y reporte de compatibilidad desde la app; después planificar `v2.3.0` (español e inglés y ficha para F-Droid desde `2027-05-12`).

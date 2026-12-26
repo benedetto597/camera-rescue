@@ -2,7 +2,7 @@
 
 > **Aviso de Independencia:** *Rescue Cam es una utilidad independiente. No está afiliada, autorizada, respaldada ni conectada con Samsung Electronics Co., Ltd. Los términos «Samsung», «Galaxy» y «One UI» se emplean únicamente con fines descriptivos de compatibilidad de hardware.*
 
-Este documento define la planificación técnica, límites de compatibilidad de hardware, requisitos de permisos y alcance funcional para **Rescue Cam: Sensor Recovery** (`io.github.benedetto597.rescuecam`, versión **`v2.2.0`** preparada; última publicada **`v2.1.0`**).
+Este documento define la planificación técnica, límites de compatibilidad de hardware, requisitos de permisos y alcance funcional para **Rescue Cam: Sensor Recovery** (`io.github.benedetto597.rescuecam`, versión **`v2.2.0`**, publicada el 2026-12-26).
 
 Rescue Cam es un proyecto gratuito y de código abierto distribuido como APK mediante GitHub Releases (actualizable con Obtainium), sin tiendas de pago. F-Droid se solicitará a partir del **2027-05-12** (cuando el repositorio cumpla los 6 meses públicos exigidos, declarando la dependencia de la cámara de Samsung), y el soporte bilingüe español e inglés llegará en la **`v2.3.0`**.
 
@@ -26,7 +26,7 @@ flowchart TD
 
     v210["v2.1.0 (Completado — Histórico)<br/>• Branding libre de marcas registradas (Rescue Cam: Sensor Recovery)<br/>• Arquitectura Cero-Accesibilidad + targetSdk = 36 + Edge-to-Edge<br/>• Política de Privacidad estática y guardia de permisos offline"]
 
-    v220["v2.2.0 (Preparada — Código abierto y distribución por APK)<br/>• Soporte Android 10+ (minSdk = 29) y CI en cada cambio<br/>• Firma única permanente verificada (verify-apk.sh) y distribución por GitHub Releases<br/>• PrivacyPolicyGuard (sin regla de 30 caracteres) y página de apoyo voluntario<br/>• Interfaz nueva (Inicio, Cámara, Ajustes) y revisión de lentes corregida"]
+    v220["v2.2.0 (Publicada — Código abierto y distribución por APK)<br/>• Soporte Android 10+ (minSdk = 29) y CI en cada cambio<br/>• Firma única permanente verificada (verify-apk.sh) y distribución por GitHub Releases<br/>• PrivacyPolicyGuard (sin regla de 30 caracteres) y página de apoyo voluntario<br/>• Interfaz nueva (Inicio, Cámara, Ajustes) y revisión de lentes corregida"]
 
     v230["v2.3.0 (Planificada — Idiomas y F-Droid)<br/>• Interfaz bilingüe español e inglés<br/>• Ficha fastlane completa y envío a F-Droid desde 2027-05-12"]
 
@@ -71,5 +71,5 @@ El alcance técnico cubre dispositivos Samsung con arreglos de cámaras múltipl
 | **`v1.4.0`** | Familia Galaxy (`S9–S25 / Z / A`) | **Completado (histórico)**: Catálogo ampliado, mapeador `ShootingModeMap` One UI `2.x`–`8+`, asistente `OneUiAssistantGuide` y `CameraRecoveryEngine`. | Ninguna (Base de datos pre-compilada). |
 | **`v2.0.0`** | Ecosistema Galaxy (`S9 a S25+`) | **Completado (histórico)**: Visor `Camera2` universal, zoom digital seguro, EV/flash/timer/cuadrícula, apertura $f/1.5 \leftrightarrow f/2.4$, video MP4 y perfiles `.json` SAF. | Ninguna (Completamente autónomo). |
 | **`v2.1.0`** | **Play Store Readiness (histórico)** | **Completado (histórico)**: `Rescue Cam: Sensor Recovery` (`io.github.benedetto597.rescuecam`), arquitectura cero-accesibilidad, `targetSdk = 36` + edge-to-edge, Política de Privacidad estática, R8/ProGuard y pipeline inicial. Publicada en GitHub Releases con clave temporal. | Ninguna. |
-| **`v2.2.0`** | **Código abierto y distribución por APK** | **Preparada**: Soporte Android 10+ (`minSdk = 29`), CI en cada cambio (`ci.yml`), firma única permanente verificada (`app/signing-certificate.sha256` + `scripts/verify-apk.sh`), distribución directa por GitHub Releases (+ Obtainium) sin tiendas de pago, `PrivacyPolicyGuard` (sin regla de 30 caracteres) y apoyo voluntario externo. | Ninguna. |
+| **`v2.2.0`** | **Código abierto y distribución por APK** | **Publicada (2026-12-26)**: Soporte Android 10+ (`minSdk = 29`), CI en cada cambio (`ci.yml`), firma única permanente verificada (`app/signing-certificate.sha256` + `scripts/verify-apk.sh`), distribución directa por GitHub Releases (+ Obtainium) sin tiendas de pago, `PrivacyPolicyGuard` (sin regla de 30 caracteres) y apoyo voluntario externo. | Ninguna. |
 | **`v2.3.0`** | **Idiomas y F-Droid** | **Planificada**: Textos en español e inglés, ficha `fastlane/metadata` completa y solicitud de inclusión en F-Droid a partir del **2027-05-12** (6 meses de repositorio público, declarando dependencia de la cámara de Samsung). | Ninguna. |

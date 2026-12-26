@@ -25,7 +25,7 @@ public final class RescuePreferences {
     private static final String KEY_VIEWER_FLASH_MODE = "viewer_flash_mode";
     private static final String KEY_VIEWER_PREFERRED_APERTURE = "viewer_preferred_aperture";
     private static final String KEY_LAST_SCAN_JSON = "last_scan_json";
-    private static final String DEFAULT_QUICK_TILE_LABEL = "Trasera Pro";
+    private static final String DEFAULT_QUICK_TILE_LABEL = "Tomar foto";
 
     private RescuePreferences() {
         // Clase de utilidad no instanciable

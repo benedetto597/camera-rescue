@@ -43,6 +43,7 @@ public final class CameraScreen extends FrameLayout {
         void onZoom(float zoom);
         void onExposure(int delta);
         void onGrantPermission();
+        void onOpenLenses();
     }
 
     private static final int PILL_BG = 0xA80D1117;
@@ -113,8 +114,14 @@ public final class CameraScreen extends FrameLayout {
     private final View videoIndicator;
     private final TextView videoLabel;
 
-    // Superposicion de permiso
+    // Superposicion bloqueante (permiso o sin lentes)
     private final ScrollView permissionOverlay;
+    private final TextView blockingTitleView;
+    private final TextView blockingHelpView;
+    private final FrameLayout blockingButtonSlot;
+    private boolean permissionNeeded = false;
+    private boolean noLensNeeded = false;
+    private int renderedBlockingMode = 0;
 
     // Estado interno de la vista
     private boolean canSwitch = false;
@@ -679,36 +686,31 @@ public final class CameraScreen extends FrameLayout {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView permTitle = UiKit.title(context, "Necesitamos permiso para la cámara");
-        permTitle.setGravity(Gravity.CENTER_HORIZONTAL);
-        permissionContent.addView(permTitle, new LinearLayout.LayoutParams(
+        blockingTitleView = UiKit.title(context, "Necesitamos permiso para la cámara");
+        blockingTitleView.setGravity(Gravity.CENTER_HORIZONTAL);
+        permissionContent.addView(blockingTitleView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView permHelp = UiKit.text(
+        blockingHelpView = UiKit.text(
                 context,
                 "Solo para revisar las lentes y tomar fotos.",
                 15f,
                 UiKit.MUTED,
                 false);
-        permHelp.setGravity(Gravity.CENTER_HORIZONTAL);
+        blockingHelpView.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams permHelpLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         permHelpLp.topMargin = UiKit.dp(context, 10);
-        permissionContent.addView(permHelp, permHelpLp);
+        permissionContent.addView(blockingHelpView, permHelpLp);
 
-        LinearLayout grantButton = UiKit.primaryButton(context, R.drawable.ic_ui_camera, "Dar permiso");
-        grantButton.setOnClickListener(v -> {
-            if (this.listener != null) {
-                this.listener.onGrantPermission();
-            }
-        });
+        blockingButtonSlot = new FrameLayout(context);
         LinearLayout.LayoutParams grantLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         grantLp.topMargin = UiKit.dp(context, 24);
-        permissionContent.addView(grantButton, grantLp);
+        permissionContent.addView(blockingButtonSlot, grantLp);
 
         // Estado inicial consistente
         renderLens("", false);
@@ -718,6 +720,7 @@ public final class CameraScreen extends FrameLayout {
         renderCountdown(0);
         renderRecording(false, null, true);
         renderPermissionNeeded(false);
+        renderNoLens(false);
         showMessage(null);
     }
 
@@ -887,12 +890,55 @@ public final class CameraScreen extends FrameLayout {
     }
 
     public void renderPermissionNeeded(boolean needed) {
-        permissionOverlay.setVisibility(needed ? View.VISIBLE : View.GONE);
-        hudRoot.setImportantForAccessibility(needed
+        permissionNeeded = needed;
+        updateBlockingOverlay();
+    }
+
+    public void renderNoLens(boolean empty) {
+        noLensNeeded = empty;
+        updateBlockingOverlay();
+    }
+
+    private void updateBlockingOverlay() {
+        int targetMode = permissionNeeded ? 1 : (noLensNeeded ? 2 : 0);
+        boolean blocking = (targetMode != 0);
+        permissionOverlay.setVisibility(blocking ? View.VISIBLE : View.GONE);
+        hudRoot.setImportantForAccessibility(blocking
                 ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        if (needed) {
+        if (blocking) {
             setSettingsPanelOpen(false);
+        }
+        if (targetMode == 0 || targetMode == renderedBlockingMode) {
+            return;
+        }
+        renderedBlockingMode = targetMode;
+        blockingButtonSlot.removeAllViews();
+        Context ctx = getContext();
+        if (targetMode == 1) {
+            blockingTitleView.setText("Necesitamos permiso para la cámara");
+            blockingHelpView.setText("Solo para revisar las lentes y tomar fotos.");
+            LinearLayout grantButton = UiKit.primaryButton(ctx, R.drawable.ic_ui_camera, "Dar permiso");
+            grantButton.setOnClickListener(v -> {
+                if (this.listener != null) {
+                    this.listener.onGrantPermission();
+                }
+            });
+            blockingButtonSlot.addView(grantButton, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+        } else {
+            blockingTitleView.setText("No hay lentes para usar aquí");
+            blockingHelpView.setText("Actívalas en Ajustes, en Lentes.");
+            LinearLayout lensesButton = UiKit.primaryButton(ctx, R.drawable.ic_ui_settings, "Abrir Lentes");
+            lensesButton.setOnClickListener(v -> {
+                if (this.listener != null) {
+                    this.listener.onOpenLenses();
+                }
+            });
+            blockingButtonSlot.addView(lensesButton, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
         }
     }
 
@@ -1166,37 +1212,13 @@ public final class CameraScreen extends FrameLayout {
         if (viewW <= 0 || viewH <= 0 || previewW <= 0 || previewH <= 0) {
             return matrix;
         }
-
-        float scale;
-        int rotationDegrees;
-        switch (displayRotation) {
-            case Surface.ROTATION_90:
-                scale = Math.max((float) viewH / previewH, (float) viewW / previewW);
-                rotationDegrees = -90;
-                break;
-            case Surface.ROTATION_180:
-                scale = Math.max((float) viewW / previewH, (float) viewH / previewW);
-                rotationDegrees = 180;
-                break;
-            case Surface.ROTATION_270:
-                scale = Math.max((float) viewH / previewH, (float) viewW / previewW);
-                rotationDegrees = 90;
-                break;
-            case Surface.ROTATION_0:
-            default:
-                scale = Math.max((float) viewW / previewH, (float) viewH / previewW);
-                rotationDegrees = 0;
-                break;
-        }
-
-        float scaleX = (previewH * scale) / viewW;
-        float scaleY = (previewW * scale) / viewH;
+        PreviewTransform transform = PreviewTransform.centerCrop(
+                viewW, viewH, previewW, previewH, displayRotation);
         float cx = viewW * 0.5f;
         float cy = viewH * 0.5f;
-
-        matrix.postScale(scaleX, scaleY, cx, cy);
-        if (rotationDegrees != 0) {
-            matrix.postRotate(rotationDegrees, cx, cy);
+        matrix.postScale(transform.scaleX, transform.scaleY, cx, cy);
+        if (transform.rotationDegrees != 0) {
+            matrix.postRotate(transform.rotationDegrees, cx, cy);
         }
         return matrix;
     }

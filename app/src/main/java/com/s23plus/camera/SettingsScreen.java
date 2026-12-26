@@ -131,6 +131,7 @@ public final class SettingsScreen extends FrameLayout {
         void onRestoreBackup();
         void onSupport();
         void onOpenPolicy();
+        void onPageChanged(Page page);
     }
 
     private static final int[][] CHECK_STATES = {
@@ -188,6 +189,7 @@ public final class SettingsScreen extends FrameLayout {
 
     public void open(Page page) {
         Page target = (page != null) ? page : Page.MAIN;
+        boolean changed = (target != currentPage);
         currentPage = target;
         showOnlyPage(target);
 
@@ -211,6 +213,10 @@ public final class SettingsScreen extends FrameLayout {
                             null);
                 }
             });
+        }
+
+        if (changed && listener != null) {
+            listener.onPageChanged(currentPage);
         }
     }
 

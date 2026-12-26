@@ -191,8 +191,8 @@ public final class DynamicUiBuilder {
                     "#059669",
                     "#34D399",
                     CameraConfig.TECH_DESC_FRONT,
-                    "Tomar Selfie",
-                    "Abrir Visor Frontal Camera2",
+                    "Cámara frontal",
+                    "Cámara frontal",
                     CameraConfig.ACTION_LAUNCH_FRONT
             ));
         }
@@ -243,8 +243,8 @@ public final class DynamicUiBuilder {
                 "#0284C7",
                 "#38BDF8",
                 techDesc,
-                "Trasera Pro",
-                "Abrir Cámara Trasera Pro",
+                "Tomar foto",
+                "Tomar foto",
                 CameraConfig.ACTION_LAUNCH_REAR_PRO
         );
     }
@@ -262,8 +262,8 @@ public final class DynamicUiBuilder {
                 "#4F46E5",
                 "#818CF8",
                 techDesc,
-                "QR 1x",
-                "Abrir Escáner QR 1x",
+                "Leer un QR",
+                "Leer un QR",
                 CameraConfig.ACTION_LAUNCH_REAR_QR
         );
     }
@@ -278,8 +278,8 @@ public final class DynamicUiBuilder {
                 "#1E293B",
                 "#94A3B8",
                 techDesc,
-                "Video Pro",
-                "Abrir Video Trasero Pro",
+                "Grabar video",
+                "Grabar video",
                 CameraConfig.ACTION_LAUNCH_REAR_VIDEO
         );
     }

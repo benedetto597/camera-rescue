@@ -59,6 +59,25 @@ public final class SensorSelectionState {
     }
 
     /**
+     * Selección tras una revisión: respeta las lentes que la persona quitó, pero vuelve a elegir
+     * las que antes no se podían elegir (nuevas o dadas por dañadas) y ahora sí funcionan.
+     */
+    public static Set<String> selectionAfterScan(
+            Collection<String> savedIds,
+            List<DiscoveredSensor> previous,
+            List<DiscoveredSensor> current
+    ) {
+        Set<String> selectable = defaultSelectedIds(current);
+        if (savedIds == null || previous == null || previous.isEmpty()) {
+            return selectable;
+        }
+        Set<String> removedByUser = defaultSelectedIds(previous);
+        removedByUser.removeAll(savedIds);
+        selectable.removeAll(removedByUser);
+        return selectable;
+    }
+
+    /**
      * Serializa un conjunto de IDs en una cadena ordenada, recortada y separada por comas.
      */
     public static String serializeSelectedIds(Set<String> ids) {

@@ -1,5 +1,8 @@
 package com.s23plus.camera;
 
+import java.text.Normalizer;
+import java.util.Locale;
+
 /**
  * Textos claros y sin jerga técnica para acciones, recuperación y asistente de One UI.
  */
@@ -83,6 +86,45 @@ public final class FriendlyCopy {
             return "Abrir ajustes";
         }
         return "Abrir";
+    }
+
+    public static String cameraError(String technical) {
+        if (technical == null || technical.trim().isEmpty()) {
+            return "La cámara no respondió. Intenta de nuevo.";
+        }
+        String norm = normalizeForMatch(technical);
+        if (norm.contains("permiso")) {
+            return "Falta el permiso de cámara";
+        }
+        if (norm.contains("guardando fotografia")) {
+            return "No se pudo guardar la foto";
+        }
+        if (norm.contains("no esta listo")) {
+            return "La cámara aún no está lista";
+        }
+        if (norm.contains("grabacion mp4 activa")) {
+            return "Detén el video para tomar una foto";
+        }
+        if (norm.contains("controles")) {
+            return "Ese ajuste no se pudo cambiar";
+        }
+        return "La cámara no respondió. Intenta de nuevo.";
+    }
+
+    public static String videoAborted(String technical) {
+        return "El video no se guardó. Intenta de nuevo.";
+    }
+
+    private static String normalizeForMatch(String text) {
+        String decomposed = Normalizer.normalize(text, Normalizer.Form.NFD);
+        StringBuilder sb = new StringBuilder(decomposed.length());
+        for (int i = 0; i < decomposed.length(); i++) {
+            char c = decomposed.charAt(i);
+            if (Character.getType(c) != Character.NON_SPACING_MARK) {
+                sb.append(c);
+            }
+        }
+        return sb.toString().toLowerCase(Locale.ROOT);
     }
 
     private static String stripEmojis(String text) {

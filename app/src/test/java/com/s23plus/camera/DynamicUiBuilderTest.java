@@ -53,9 +53,9 @@ public final class DynamicUiBuilderTest {
         assertEquals("rear_qr_direct", rearSpecs.get(1).id, "ID de QR directo debe ser rear_qr_direct");
         assertEquals("Aislamiento Directo 1x · Sin Accesibilidad (ID 56)", rearSpecs.get(1).subtitle,
                 "Subtitle QR directo debe coincidir");
-        assertEquals("QR 1x", rearSpecs.get(1).shortcutShortLabel, "Shortcut short label QR debe ser QR 1x");
-        assertEquals("Abrir Escáner QR 1x", rearSpecs.get(1).shortcutLongLabel,
-                "Shortcut long label QR debe ser Abrir Escáner QR 1x");
+        assertEquals("Leer un QR", rearSpecs.get(1).shortcutShortLabel, "Shortcut short label QR debe ser Leer un QR");
+        assertEquals("Leer un QR", rearSpecs.get(1).shortcutLongLabel,
+                "Shortcut long label QR debe ser Leer un QR");
         assertContains(rearSpecs.get(1).technicalDescription, "SCAN_QR_CODE",
                 "Desc tecnica QR debe mencionar SCAN_QR_CODE");
         assertContains(rearSpecs.get(1).technicalDescription, "Pictures/RescueCam",

@@ -52,6 +52,7 @@ public final class UniversalCameraController {
         void onVideoSaved(MediaStoreSaver.SaveResult result, long durationMs, VideoRecordingState.AudioMode audioMode);
         void onVideoRecordingAborted(String reason);
         void onError(String error);
+        default void onPreviewSizeChosen(int width, int height) {}
     }
 
     public static final class ViewerCapabilities {
@@ -544,6 +545,7 @@ public final class UniversalCameraController {
             Size previewSize = choosePreviewSize(map, jpegSize);
             surfaceTexture.setDefaultBufferSize(previewSize.getWidth(), previewSize.getHeight());
             previewSurface = new Surface(surfaceTexture);
+            notifyPreviewSizeChosen(previewSize.getWidth(), previewSize.getHeight());
 
             imageReader = ImageReader.newInstance(
                     jpegSize.getWidth(),
@@ -1119,5 +1121,12 @@ public final class UniversalCameraController {
             return;
         }
         mainHandler.post(() -> listener.onError(error));
+    }
+
+    private void notifyPreviewSizeChosen(int width, int height) {
+        if (listener == null) {
+            return;
+        }
+        mainHandler.post(() -> listener.onPreviewSizeChosen(width, height));
     }
 }

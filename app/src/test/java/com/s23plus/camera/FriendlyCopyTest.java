@@ -13,7 +13,8 @@ public final class FriendlyCopyTest {
         testStepTitles();
         testStepHelpAndEmojiRemoval();
         testStepButtons();
-        System.out.println("PASS: Todas las pruebas unitarias de FriendlyCopyTest finalizaron con exito (5/5).");
+        testCameraErrorAndVideoAborted();
+        System.out.println("PASS: Todas las pruebas unitarias de FriendlyCopyTest finalizaron con exito (6/6).");
     }
 
     private static void testActionNames() {
@@ -74,6 +75,30 @@ public final class FriendlyCopyTest {
         assertEquals("Abrir", FriendlyCopy.stepButton(OneUiAssistantGuide.STEP_PRO_AUTO_MODE), "boton paso 3");
         assertEquals("Abrir ajustes", FriendlyCopy.stepButton(OneUiAssistantGuide.STEP_SIDE_KEY_DOUBLE_PRESS), "boton paso 4");
         assertEquals("Abrir", FriendlyCopy.stepButton(null), "boton null");
+    }
+
+    private static void testCameraErrorAndVideoAborted() {
+        assertEquals("Falta el permiso de cámara",
+                FriendlyCopy.cameraError("Falta PERMISO de camara"), "permiso sin distincion de mayusculas");
+        assertEquals("No se pudo guardar la foto",
+                FriendlyCopy.cameraError("Error guardando fotografía JPEG: disco lleno"), "guardando fotografia con tilde");
+        assertEquals("La cámara aún no está lista",
+                FriendlyCopy.cameraError("El visor Camera2 aún NO ESTÁ LISTO."), "no esta listo con tildes y mayusculas");
+        assertEquals("Detén el video para tomar una foto",
+                FriendlyCopy.cameraError("No se puede capturar mientras hay una grabación MP4 activa."), "grabacion MP4 activa con tilde");
+        assertEquals("Ese ajuste no se pudo cambiar",
+                FriendlyCopy.cameraError("No se pudo actualizar CONTROLES Camera2"), "controles");
+        assertEquals("La cámara no respondió. Intenta de nuevo.",
+                FriendlyCopy.cameraError("Error al abrir camara ID 2 (codigo 4)"), "resto generico");
+        assertEquals("La cámara no respondió. Intenta de nuevo.",
+                FriendlyCopy.cameraError(null), "nulo");
+        assertEquals("La cámara no respondió. Intenta de nuevo.",
+                FriendlyCopy.cameraError("   "), "blanco");
+
+        assertEquals("El video no se guardó. Intenta de nuevo.",
+                FriendlyCopy.videoAborted("Video demasiado corto"), "videoAborted con motivo");
+        assertEquals("El video no se guardó. Intenta de nuevo.",
+                FriendlyCopy.videoAborted(null), "videoAborted nulo");
     }
 
     private static void assertEquals(Object expected, Object actual, String message) {

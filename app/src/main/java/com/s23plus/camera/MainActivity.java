@@ -325,16 +325,20 @@ public final class MainActivity extends Activity implements UniversalCameraContr
 
         rootScroll.addView(root);
         rootScroll.setOnApplyWindowInsetsListener((v, insets) -> {
-            android.graphics.Insets bars = insets.getInsets(
-                    android.view.WindowInsets.Type.systemBars()
-                            | android.view.WindowInsets.Type.displayCutout()
-            );
-            root.setPadding(
-                    padH + bars.left,
-                    baseTop + bars.top,
-                    padH + bars.right,
-                    baseBottom + bars.bottom
-            );
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                android.graphics.Insets bars = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars()
+                                | android.view.WindowInsets.Type.displayCutout()
+                );
+                root.setPadding(
+                        padH + bars.left,
+                        baseTop + bars.top,
+                        padH + bars.right,
+                        baseBottom + bars.bottom
+                );
+            } else {
+                applyLegacySystemWindowInsets(root, padH, baseTop, baseBottom, insets);
+            }
             return insets;
         });
         setContentView(rootScroll);
@@ -2555,9 +2559,38 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private static void applyLegacySystemWindowInsets(
+            View target,
+            int padH,
+            int baseTop,
+            int baseBottom,
+            android.view.WindowInsets insets
+    ) {
+        target.setPadding(
+                padH + insets.getSystemWindowInsetLeft(),
+                baseTop + insets.getSystemWindowInsetTop(),
+                padH + insets.getSystemWindowInsetRight(),
+                baseBottom + insets.getSystemWindowInsetBottom()
+        );
+    }
+
     private int getDisplayRotationCompat() {
-        if (getDisplay() != null) {
-            return getDisplay().getRotation();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            android.view.Display display = getDisplay();
+            if (display != null) {
+                return display.getRotation();
+            }
+            return Surface.ROTATION_0;
+        }
+        return getDisplayRotationLegacy();
+    }
+
+    @SuppressWarnings("deprecation")
+    private int getDisplayRotationLegacy() {
+        android.view.WindowManager wm = getWindowManager();
+        if (wm != null && wm.getDefaultDisplay() != null) {
+            return wm.getDefaultDisplay().getRotation();
         }
         return Surface.ROTATION_0;
     }

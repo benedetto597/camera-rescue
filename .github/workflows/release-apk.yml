@@ -90,7 +90,7 @@ jobs:
             --manifest build/apk-ci/AndroidManifest.xml \
             --rename-manifest-package io.github.benedetto597.rescuecam \
             --custom-package com.s23plus.camera \
-            --min-sdk-version 30 \
+            --min-sdk-version 29 \
             --target-sdk-version 36 \
             --version-code 7 \
             --version-name "2.1.0" \
@@ -102,7 +102,7 @@ jobs:
           javac -encoding UTF-8 -source 17 -target 17 -classpath "$ANDROID_JAR" -d build/apk-ci/classes @build/apk-ci/sources.txt
 
           find build/apk-ci/classes -name "*.class" > build/apk-ci/classes.txt
-          "$BUILD_TOOLS/d8" --min-api 30 --lib "$ANDROID_JAR" --output build/apk-ci/dex $(cat build/apk-ci/classes.txt)
+          "$BUILD_TOOLS/d8" --min-api 29 --lib "$ANDROID_JAR" --output build/apk-ci/dex $(cat build/apk-ci/classes.txt)
 
           cp build/apk-ci/unaligned.apk build/apk-ci/unsigned.apk
           (cd build/apk-ci/dex && zip -u ../unsigned.apk classes.dex)

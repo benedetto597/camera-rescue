@@ -1,7 +1,10 @@
+# Local signed Play Store AAB build script.
+# Requirements: Gradle 8.11.1+ (requires JDK 17-23 via JAVA_HOME or PATH) and Android SDK (ANDROID_HOME / ANDROID_SDK_ROOT / LOCALAPPDATA\Android\Sdk).
+
 $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$ToolsRoot = "C:\Users\bened\.gemini\antigravity\brain\91cc6e57-4416-4b56-a368-6fa258b5dd9b\scratch\tools"
+. (Join-Path $PSScriptRoot "common.ps1")
 
 Write-Host "[1/5] Auditoria de seguridad Git (verificando que no haya keystores/secrets rastreados)..."
 $TrackedFiles = & git -C $ProjectRoot ls-files
@@ -16,7 +19,7 @@ if ($ForbiddenTracked) {
     throw "SEGURIDAD: Archivos sensibles rastreados en Git:`n$($ForbiddenTracked -join "`n")"
 }
 
-Write-Host "[2/5] Verificando Gradle, jarsigner y configuracion de firma de release..."
+Write-Host "[2/5] Verificando Gradle, JDK (17-23 para Gradle 8.11.1), Android SDK, jarsigner y firma de release..."
 $GradleWrapper = Join-Path $ProjectRoot "gradlew.bat"
 $GradleCmd = $null
 if (Test-Path $GradleWrapper) {
@@ -29,27 +32,27 @@ if (Test-Path $GradleWrapper) {
 }
 
 if ($null -eq $GradleCmd) {
-    throw "No se encontro '.\gradlew.bat' ni 'gradle' en PATH. Instala Gradle 8.11.1+ o agrega gradlew.bat, o usa el workflow manual .github/workflows/build-play-aab.yml en GitHub Actions."
+    throw "No se encontro '.\gradlew.bat' ni 'gradle' en PATH. Instala Gradle 8.11.1+ (JDK 17-23) o agrega gradlew.bat, o usa el workflow manual .github/workflows/build-play-aab.yml en GitHub Actions."
 }
 
-$Jarsigner = $null
-foreach ($Candidate in @(
-    (Join-Path $ToolsRoot "jdk\jdk-17.0.21.0.2+1\bin\jarsigner.exe"),
-    $(if (-not [string]::IsNullOrWhiteSpace($env:JAVA_HOME)) { Join-Path $env:JAVA_HOME "bin\jarsigner.exe" } else { "" })
-)) {
-    if (-not [string]::IsNullOrWhiteSpace($Candidate) -and (Test-Path $Candidate)) {
-        $Jarsigner = $Candidate
-        break
+$Java = Resolve-JdkTool -ToolName "java"
+$Jarsigner = Resolve-JdkTool -ToolName "jarsigner"
+$SdkRoot = Resolve-AndroidSdk
+
+# Gradle 8.11.1 supports JDK 17 through 23.
+$PrevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$JavaVersionOutput = & $Java -version 2>&1
+$ErrorActionPreference = $PrevEap
+$JavaVersionText = ($JavaVersionOutput | Out-String)
+if ($JavaVersionText -match 'version "(\d+)(?:\.(\d+))?') {
+    $JavaMajor = [int]$Matches[1]
+    if ($JavaMajor -eq 1 -and $Matches[2]) {
+        $JavaMajor = [int]$Matches[2]
     }
-}
-if ($null -eq $Jarsigner) {
-    $FromPath = Get-Command jarsigner -ErrorAction SilentlyContinue
-    if ($null -ne $FromPath) {
-        $Jarsigner = $FromPath.Source
+    if ($JavaMajor -lt 17 -or $JavaMajor -gt 23) {
+        throw "Gradle 8.11.1 requiere JDK 17-23 (detectado JDK $JavaMajor en '$Java'). Define JAVA_HOME apuntando a un JDK 17-23."
     }
-}
-if ($null -eq $Jarsigner) {
-    throw "No se encontro 'jarsigner' (JDK 17). Configura JAVA_HOME o agrega JDK bin al PATH."
 }
 
 $KeystorePropsPath = Join-Path $ProjectRoot "keystore.properties"
@@ -107,16 +110,23 @@ if ($HasEnvSigning -and -not (Test-Path $env:ANDROID_KEYSTORE_PATH)) {
 }
 
 Write-Host "[3/5] Ejecutando pruebas unitarias (test-local.ps1)..."
-& powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "test-local.ps1")
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "test-local.ps1")
 if ($LASTEXITCODE -ne 0) { throw "Fallo en test-local.ps1" }
 
-Write-Host "[4/5] Compilando Android App Bundle (bundleRelease)..."
+Write-Host "[4/5] Compilando Android App Bundle (bundleRelease) con ANDROID_HOME=$SdkRoot..."
+$PrevAndroidHome = $env:ANDROID_HOME
+$env:ANDROID_HOME = $SdkRoot
 Push-Location $ProjectRoot
 try {
     & $GradleCmd bundleRelease --no-daemon --stacktrace
     if ($LASTEXITCODE -ne 0) { throw "Fallo ejecutando '$GradleCmd bundleRelease'" }
 } finally {
     Pop-Location
+    if ($null -eq $PrevAndroidHome) {
+        Remove-Item Env:ANDROID_HOME -ErrorAction SilentlyContinue
+    } else {
+        $env:ANDROID_HOME = $PrevAndroidHome
+    }
 }
 
 $AabPath = Join-Path $ProjectRoot "app\build\outputs\bundle\release\app-release.aab"

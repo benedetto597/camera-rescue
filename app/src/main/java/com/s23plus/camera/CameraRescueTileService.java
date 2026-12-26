@@ -1,5 +1,6 @@
 package com.s23plus.camera;
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Build;
@@ -47,6 +48,7 @@ public final class CameraRescueTileService extends TileService {
         }
     }
 
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     @SuppressWarnings("deprecation")
     private void startActivityAndCollapseLegacy(Intent intent) {
         startActivityAndCollapse(intent);

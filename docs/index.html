@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rescue Cam: Sensor Recovery</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef3f8;
+      --border: #d5dfea;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --accent-text: #ffffff;
+      --badge-bg: #e0f2fe;
+      --badge-text: #0369a1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0f14;
+        --surface: #121923;
+        --surface-alt: #182230;
+        --border: #263447;
+        --text: #e6edf5;
+        --muted: #9fb0c3;
+        --accent: #38bdf8;
+        --accent-hover: #7dd3fc;
+        --accent-text: #07131d;
+        --badge-bg: rgba(56, 189, 248, 0.14);
+        --badge-text: #38bdf8;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2rem 1.15rem 3.5rem;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.25;
+    }
+
+    .app-id {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .lang-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .lang-nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .lang-nav a:hover,
+    .lang-nav a:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h2 {
+      margin: 0 0 0.65rem;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+
+    p {
+      margin: 0 0 0.85rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 1rem 0;
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn.primary:hover,
+    .btn.primary:focus-visible {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      outline: none;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .meta {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      margin: 0.85rem 0;
+    }
+
+    .disclaimer {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 1.15rem 0.85rem 2.5rem;
+      }
+
+      header,
+      section.card {
+        padding: 1.15rem;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="badges">
+        <span class="badge">100% offline</span>
+        <span class="badge">No data collected</span>
+        <span class="badge">Zero AccessibilityService</span>
+      </div>
+      <h1>Rescue Cam: Sensor Recovery</h1>
+      <p class="app-id"><code>io.github.benedetto597.rescuecam</code></p>
+      <nav class="lang-nav" aria-label="Language navigation">
+        <a href="#es">Español</a>
+        <a href="#en">English</a>
+      </nav>
+    </header>
+
+    <section id="es" class="card" lang="es">
+      <h2>Español</h2>
+      <p>
+        Utilidad Android 100% offline para diagnosticar sensores <code>Camera2</code> y mantener utilizables las lentes funcionales de un Samsung Galaxy cuando falla un módulo trasero secundario.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/benedetto597/camera-rescue/releases/latest">Descargar última versión (APK)</a>
+        <a class="btn" href="privacy-policy.html">Política de Privacidad</a>
+        <a class="btn" href="https://github.com/benedetto597/camera-rescue">Repositorio en GitHub</a>
+      </div>
+      <div class="meta">
+        <strong>Requisitos de Android:</strong> la versión <code>v2.1.0</code> publicada actualmente requiere <strong>Android 11 o superior (API 30+)</strong>. El soporte para <strong>Android 10 (API 29)</strong> ya está integrado en el código actual y llegará con la próxima versión.
+      </div>
+      <p class="disclaimer">
+        <strong>Aviso de independencia:</strong> Rescue Cam: Sensor Recovery es una herramienta independiente; no está afiliada, autorizada, respaldada ni conectada con Samsung Electronics Co., Ltd. Los términos «Samsung», «Galaxy» y «One UI» se emplean únicamente con fines descriptivos de compatibilidad de hardware.
+      </p>
+    </section>
+
+    <section id="en" class="card" lang="en">
+      <h2>English</h2>
+      <p>
+        100% offline Android utility that diagnoses <code>Camera2</code> sensors and keeps healthy Samsung Galaxy lenses usable when a secondary rear camera module fails.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/benedetto597/camera-rescue/releases/latest">Download Latest Release (APK)</a>
+        <a class="btn" href="privacy-policy.html">Privacy Policy</a>
+        <a class="btn" href="https://github.com/benedetto597/camera-rescue">GitHub Repository</a>
+      </div>
+      <div class="meta">
+        <strong>Android requirements:</strong> the currently published <code>v2.1.0</code> release requires <strong>Android 11 or higher (API 30+)</strong>. Support for <strong>Android 10 (API 29)</strong> is already in the current source code and will arrive with the next release.
+      </div>
+      <p class="disclaimer">
+        <strong>Independent utility disclaimer:</strong> Rescue Cam: Sensor Recovery is an independent tool not affiliated with, authorized, endorsed, sponsored by, or connected with Samsung Electronics Co., Ltd. The terms "Samsung", "Galaxy", and "One UI" are used solely for descriptive hardware-compatibility purposes.
+      </p>
+    </section>
+
+    <footer>
+      Rescue Cam: Sensor Recovery · <code>io.github.benedetto597.rescuecam</code>
+    </footer>
+  </main>
+</body>
+</html>

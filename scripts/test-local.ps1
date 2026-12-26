@@ -1,15 +1,10 @@
 $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$ToolsRoot = "C:\Users\bened\.gemini\antigravity\brain\91cc6e57-4416-4b56-a368-6fa258b5dd9b\scratch\tools"
-$Javac = Join-Path $ToolsRoot "jdk\jdk-17.0.21.0.2+1\bin\javac.exe"
-$Java = Join-Path $ToolsRoot "jdk\jdk-17.0.21.0.2+1\bin\java.exe"
-$AndroidJar = Join-Path $ToolsRoot "sdk\platforms\android-34\android.jar"
+. (Join-Path $PSScriptRoot "common.ps1")
 
-if (-not (Test-Path $Javac)) {
-    $Javac = "javac"
-    $Java = "java"
-}
+$Javac = Resolve-JdkTool -ToolName "javac"
+$Java = Resolve-JdkTool -ToolName "java"
 
 $OutDir = Join-Path $ProjectRoot "build\test-classes"
 if (Test-Path $OutDir) {

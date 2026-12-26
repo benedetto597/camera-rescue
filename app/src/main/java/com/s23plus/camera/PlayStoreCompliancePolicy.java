@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * Política pura Java de auditoría técnica para cumplimiento con Google Play Store (v2.1.0):
  * - Título libre de marcas registradas y <= 30 caracteres.
  * - applicationId reverse-DNS en minúsculas sin marcas registradas.
- * - API objetivo >= 36, minSdk >= 30, allowBackup = false, cero AccessibilityService.
+ * - API objetivo >= 36, minSdk >= 29, allowBackup = false, cero AccessibilityService.
  * - Permisos estrictamente acotados a CAMERA, RECORD_AUDIO y BIND_QUICK_SETTINGS_TILE (cero INTERNET).
  * - Política de privacidad HTTPS, aviso de independencia y rutas MediaStore neutrales.
  *
@@ -26,7 +26,7 @@ public final class PlayStoreCompliancePolicy {
 
     public static final int MAX_PLAY_TITLE_LENGTH = 30;
     public static final int MIN_REQUIRED_PLAY_TARGET_SDK = 36;
-    public static final int MIN_SUPPORTED_SDK = 30;
+    public static final int MIN_SUPPORTED_SDK = 29;
 
     public static final Set<String> FORBIDDEN_PERMISSIONS = Collections.unmodifiableSet(
             new LinkedHashSet<>(Arrays.asList(

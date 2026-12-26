@@ -10,7 +10,7 @@ Documento maestro listo para copiar y pegar en **Google Play Console** para la l
 | --- | --- | --- |
 | **Package / `applicationId`** | `io.github.benedetto597.rescuecam` | Verificado |
 | **Versión / `versionCode`** | `2.1.0` (`7`) | Verificado |
-| **SDK (`minSdk` / `targetSdk`)** | `30` (Android 11) / `36` (Android 16) | Verificado |
+| **SDK (`minSdk` / `targetSdk`)** | `30` (Android 11) en el AAB `v2.1.0` ya generado (`29` / Android 10 en el código actual para la próxima versión) / `36` (Android 16) | Verificado |
 | **Política de Privacidad** | `https://benedetto597.github.io/camera-rescue/privacy-policy.html` | HTTPS |
 | **Activos gráficos locales** | `docs/play-store-assets/icon-512x512.png` · `docs/play-store-assets/feature-graphic-1024x500.png` | Disponibles |
 | **Nombre de la app (`es` / `en`)** | `27 / 30` caracteres | Cumple (`<= 30`) |

@@ -10,6 +10,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Pruebas unitarias TDD para PlayStoreCompliancePolicy (cumplimiento Play Store v2.1.0).
@@ -28,7 +30,8 @@ public final class PlayStoreCompliancePolicyTest {
         testLegacyMediaPathsRejected();
         testOfflineDataSafetySummaryInvariants();
         testWorkspaceArtifactsMeetPlayStorePolicy();
-        System.out.println("PASS: Todas las pruebas unitarias de PlayStoreCompliancePolicyTest finalizaron con exito (11/11).");
+        testMinSdkConsistencyAcrossBuildFiles();
+        System.out.println("PASS: Todas las pruebas unitarias de PlayStoreCompliancePolicyTest finalizaron con exito (12/12).");
     }
 
     private static PlayStoreCompliancePolicy.ManifestSnapshot validBaselineSnapshot() {
@@ -52,7 +55,7 @@ public final class PlayStoreCompliancePolicyTest {
     private static void testPolicyConstantsAndImmutableSets() {
         assertEquals(30, PlayStoreCompliancePolicy.MAX_PLAY_TITLE_LENGTH, "MAX_PLAY_TITLE_LENGTH debe ser 30");
         assertEquals(36, PlayStoreCompliancePolicy.MIN_REQUIRED_PLAY_TARGET_SDK, "MIN_REQUIRED_PLAY_TARGET_SDK debe ser 36");
-        assertEquals(30, PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK, "MIN_SUPPORTED_SDK debe ser 30");
+        assertEquals(29, PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK, "MIN_SUPPORTED_SDK debe ser 29");
 
         assertTrue(PlayStoreCompliancePolicy.FORBIDDEN_PERMISSIONS.contains("android.permission.INTERNET"),
                 "FORBIDDEN_PERMISSIONS debe incluir INTERNET");
@@ -132,7 +135,7 @@ public final class PlayStoreCompliancePolicyTest {
     private static void testSdkAndBackupAndAccessibilityValidation() {
         PlayStoreCompliancePolicy.ManifestSnapshot lowTargetSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
                 CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
-                30, 35, 7, "2.1.0", false, false,
+                29, 35, 7, "2.1.0", false, false,
                 PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
@@ -141,12 +144,22 @@ public final class PlayStoreCompliancePolicyTest {
 
         PlayStoreCompliancePolicy.ManifestSnapshot lowMinSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
                 CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
+                28, 36, 7, "2.1.0", false, false,
+                PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
+                CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
+                CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
+        );
+        assertFalse(PlayStoreCompliancePolicy.audit(lowMinSdk).compliant, "minSdk = 28 (< 29) debe fallar");
+
+        PlayStoreCompliancePolicy.ManifestSnapshot minSupportedSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
+                CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
                 29, 36, 7, "2.1.0", false, false,
                 PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
         );
-        assertFalse(PlayStoreCompliancePolicy.audit(lowMinSdk).compliant, "minSdk < 30 debe fallar");
+        PlayStoreCompliancePolicy.ComplianceReport minSdkReport = PlayStoreCompliancePolicy.audit(minSupportedSdk);
+        assertTrue(minSdkReport.compliant, "minSdk = 29 debe ser conforme: " + minSdkReport.violations);
 
         PlayStoreCompliancePolicy.ManifestSnapshot invertedSdk = new PlayStoreCompliancePolicy.ManifestSnapshot(
                 CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
@@ -159,7 +172,7 @@ public final class PlayStoreCompliancePolicyTest {
 
         PlayStoreCompliancePolicy.ManifestSnapshot backupEnabled = new PlayStoreCompliancePolicy.ManifestSnapshot(
                 CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
-                30, 36, 7, "2.1.0", true, false,
+                29, 36, 7, "2.1.0", true, false,
                 PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
@@ -168,7 +181,7 @@ public final class PlayStoreCompliancePolicyTest {
 
         PlayStoreCompliancePolicy.ManifestSnapshot accessibilityEnabled = new PlayStoreCompliancePolicy.ManifestSnapshot(
                 CameraConfig.PLAY_APPLICATION_ID, CameraConfig.APP_TITLE,
-                30, 36, 7, "2.1.0", false, true,
+                29, 36, 7, "2.1.0", false, true,
                 PlayStoreCompliancePolicy.ALLOWED_PERMISSIONS,
                 CameraConfig.PRIVACY_POLICY_URL, CameraConfig.TRADEMARK_DISCLAIMER,
                 CameraConfig.MEDIA_RELATIVE_PATH, CameraConfig.VIDEO_RELATIVE_PATH
@@ -336,6 +349,50 @@ public final class PlayStoreCompliancePolicyTest {
                 "docs/privacy-policy.html debe declarar 100% offline");
         assertTrue(privacyPolicy.contains("No data collected"),
                 "docs/privacy-policy.html debe declarar No data collected");
+    }
+
+    private static void testMinSdkConsistencyAcrossBuildFiles() {
+        Path repoRoot = resolveRepoRoot();
+        assertTrue(repoRoot != null, "No se pudo localizar la raiz del repositorio para validar minSdk");
+
+        Path gradlePath = repoRoot.resolve("app/build.gradle.kts");
+        Path buildLocalPath = repoRoot.resolve("scripts/build-local.ps1");
+        Path releaseWorkflowPath = repoRoot.resolve(".github/workflows/release-apk.yml");
+
+        assertTrue(Files.exists(gradlePath), "Debe existir app/build.gradle.kts");
+        assertTrue(Files.exists(buildLocalPath), "Debe existir scripts/build-local.ps1");
+        assertTrue(Files.exists(releaseWorkflowPath), "Debe existir .github/workflows/release-apk.yml");
+
+        int expectedMinSdk = PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK;
+
+        String gradle = readUtf8(gradlePath);
+        int gradleMinSdk = extractSingleInt(gradle, "\\bminSdk\\s*=\\s*(\\d+)", "minSdk en app/build.gradle.kts");
+        assertEquals(expectedMinSdk, gradleMinSdk,
+                "minSdk en app/build.gradle.kts debe coincidir con PlayStoreCompliancePolicy.MIN_SUPPORTED_SDK");
+
+        String buildLocal = readUtf8(buildLocalPath);
+        int localAaptMinSdk = extractSingleInt(buildLocal, "--min-sdk-version\\s+(\\d+)", "--min-sdk-version en scripts/build-local.ps1");
+        int localD8MinApi = extractSingleInt(buildLocal, "--min-api\\s+(\\d+)", "--min-api en scripts/build-local.ps1");
+        assertEquals(expectedMinSdk, localAaptMinSdk,
+                "--min-sdk-version en scripts/build-local.ps1 debe coincidir con MIN_SUPPORTED_SDK");
+        assertEquals(expectedMinSdk, localD8MinApi,
+                "--min-api en scripts/build-local.ps1 debe coincidir con MIN_SUPPORTED_SDK");
+
+        String releaseWorkflow = readUtf8(releaseWorkflowPath);
+        int ciAaptMinSdk = extractSingleInt(releaseWorkflow, "--min-sdk-version\\s+(\\d+)", "--min-sdk-version en .github/workflows/release-apk.yml");
+        int ciD8MinApi = extractSingleInt(releaseWorkflow, "--min-api\\s+(\\d+)", "--min-api en .github/workflows/release-apk.yml");
+        assertEquals(expectedMinSdk, ciAaptMinSdk,
+                "--min-sdk-version en .github/workflows/release-apk.yml debe coincidir con MIN_SUPPORTED_SDK");
+        assertEquals(expectedMinSdk, ciD8MinApi,
+                "--min-api en .github/workflows/release-apk.yml debe coincidir con MIN_SUPPORTED_SDK");
+    }
+
+    private static int extractSingleInt(String content, String regex, String label) {
+        Matcher matcher = Pattern.compile(regex).matcher(content);
+        assertTrue(matcher.find(), "No se encontro " + label);
+        int value = Integer.parseInt(matcher.group(1));
+        assertFalse(matcher.find(), "Se encontraron multiples coincidencias para " + label);
+        return value;
     }
 
     private static Path resolveRepoRoot() {

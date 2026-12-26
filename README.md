@@ -3,7 +3,7 @@
 [![Release APK](https://github.com/benedetto597/camera-rescue/actions/workflows/release-apk.yml/badge.svg)](https://github.com/benedetto597/camera-rescue/actions/workflows/release-apk.yml)
 [![Build Play AAB](https://github.com/benedetto597/camera-rescue/actions/workflows/build-play-aab.yml/badge.svg)](https://github.com/benedetto597/camera-rescue/actions/workflows/build-play-aab.yml)
 ![Java 17](https://img.shields.io/badge/Java-17-orange)
-![Android API 30-36](https://img.shields.io/badge/Android-API%2030--36-3DDC84)
+![Android API 29-36](https://img.shields.io/badge/Android-API%2029--36-3DDC84)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 Offline Android camera diagnostic and recovery utility (`io.github.benedetto597.rescuecam`) that keeps Samsung Galaxy phones usable when a secondary rear lens fails. It probes available `Camera2` sensors on-device, routes around broken multi-camera groups using standalone HAL targets, and includes a zero-dependency `Camera2` + `MediaRecorder` viewfinder with **zero `INTERNET` and zero `AccessibilityService` permissions**.
@@ -121,7 +121,7 @@ flowchart TD
 | Layer | Technology |
 | --- | --- |
 | Language | Java 17 (`sourceCompatibility` & `targetCompatibility = 17`) |
-| Platform & SDK | Android SDK (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 30`), zero third-party dependencies (`android.useAndroidX=false`) |
+| Platform & SDK | Android SDK (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 29` in current source; published `v2.1.0` APK/AAB uses `minSdk = 30`), zero third-party dependencies (`android.useAndroidX=false`) |
 | Camera & Media | `android.hardware.camera2`, `MediaRecorder`, `ImageReader`, `TextureView`, `MediaStore` (`IS_PENDING`), Storage Access Framework (SAF) |
 | System Integration | `TileService` (Quick Settings), `ShortcutManager` (App Shortcuts), Samsung Camera & One UI Settings Intents |
 | Build & Packaging | Gradle 8.11.1 + Android Gradle Plugin 8.9.1 (Kotlin DSL), R8/ProGuard shrinking, SDK CLI scripts (`aapt2`, `d8`, `zipalign`, `apksigner`) |
@@ -132,8 +132,8 @@ flowchart TD
 
 ### Prerequisites
 
-- **To install:** Any Samsung Galaxy device running **Android 11+ (API 30+)**.
-- **To build from source:** JDK 17, Android SDK (`platforms;android-36` and `build-tools;36.0.0`), and Gradle `8.11.1+` (this repository does not check in a `gradlew` wrapper).
+- **To install:** The currently published `v2.1.0` APK/AAB requires **Android 11+ (API 30+)**. Support for **Android 10+ (API 29+)** is implemented in the current source tree and will ship with the next release.
+- **To build from source:** JDK 17+ (`JAVA_HOME`; Gradle `8.11.1` requires JDK 17–23), Android SDK (`ANDROID_HOME` or `ANDROID_SDK_ROOT`, defaulting on Windows to `%LOCALAPPDATA%\Android\Sdk`, with `platforms;android-36` and `build-tools;36.0.0`), and Gradle `8.11.1+` (this repository does not check in a `gradlew` wrapper).
 
 ### Option 1: Install from GitHub Releases APK
 
@@ -167,7 +167,7 @@ jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.a
 
 ### Option 3: Local Windows PowerShell build scripts
 
-On Windows, the repository also provides self-contained SDK CLI scripts that run all unit tests, compile/align/sign the APK (or Gradle AAB), and verify `apksigner` + `aapt2 dump badging`:
+On Windows, the repository also provides self-contained SDK CLI scripts that resolve tools from `JAVA_HOME` (or `PATH`) and `ANDROID_HOME` / `ANDROID_SDK_ROOT` (or `%LOCALAPPDATA%\Android\Sdk`), run all unit tests, compile/align/sign the APK (or Gradle AAB), and verify `apksigner` + `aapt2 dump badging`:
 
 ```powershell
 # Build, sign, and verify APK -> dist\camera-rescue-v2.1.0.apk
@@ -228,7 +228,7 @@ camera-rescue/
 │   ├── release-apk.yml          # Builds, verifies, and publishes tagged (v*) APKs to GitHub Releases
 │   └── build-play-aab.yml       # Manual workflow_dispatch pipeline for signed Play Store AAB + R8 mapping
 ├── app/
-│   ├── build.gradle.kts         # Android app config (API 30..36, Java 17, R8/ProGuard, signing)
+│   ├── build.gradle.kts         # Android app config (API 29..36, Java 17, R8/ProGuard, signing)
 │   ├── proguard-rules.pro       # Keep rules for MainActivity, TileService, and serialized enums
 │   └── src/
 │       ├── main/
@@ -239,11 +239,13 @@ camera-rescue/
 ├── docs/
 │   ├── architecture.md          # Detailed module diagram and responsibilities
 │   ├── hardware-diagnosis.md    # Galaxy S23+ CHI/CamX HAL logcat & sensor ID analysis
+│   ├── index.html               # Static bilingual GitHub Pages landing page
 │   ├── play-store-readiness.md  # ADR, Data Safety matrix, API 36 compliance, and signing runbook
 │   ├── privacy-policy.html      # Static bilingual privacy policy (served on GitHub Pages)
 │   ├── play-store-assets/       # Verified store icon (512x512) and feature graphic (1024x500)
 │   └── ROADMAP.md               # Version milestones (v1.0.1 -> v2.1.0) and Galaxy compatibility matrix
 ├── scripts/
+│   ├── common.ps1               # Shared JAVA_HOME and ANDROID_HOME / ANDROID_SDK_ROOT resolvers
 │   ├── test-local.ps1           # Compiles and runs all 11 pure-Java test suites locally
 │   ├── build-local.ps1          # Direct SDK CLI build, sign, and apksigner/aapt2 APK verification
 │   ├── build-aab-local.ps1      # Git secret audit + Gradle bundleRelease + jarsigner verification
@@ -254,7 +256,7 @@ camera-rescue/
 
 ## Roadmap
 
-- Capture real-device phone screenshots across Android 11–16 devices and finalize Play Console App Content declarations for the Closed Testing track.
+- Capture real-device phone screenshots across Android 11–16 devices for the published `v2.1.0` Closed Testing track (and publish the next release extending support to Android 10 / API 29).
 - Expand hardware-verified `SamsungModelDatabase` profiles from community `.json` diagnostic exports across additional Galaxy A, S, and Z generations.
 - Add optional localized UI strings (English / Spanish) alongside the existing bilingual privacy policy.
 

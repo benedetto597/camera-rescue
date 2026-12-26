@@ -70,8 +70,8 @@ Instead of accessibility overlays, rear camera isolation and local capture opera
 ## 4. API 36 (Android 16) Technical Compliance
 
 Configured in `app/build.gradle.kts` and `MainActivity.java`:
-- **SDK Levels**: `compileSdk = 36`, `targetSdk = 36`, `minSdk = 30`.
-- **Edge-to-Edge (`WindowInsets`)**: `MainActivity` registers `setOnApplyWindowInsetsListener` consuming `WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()` so content avoids status bar, navigation bar, and display cutout overlap on Android 15/16 edge-to-edge enforcement.
+- **SDK Levels**: `compileSdk = 36`, `targetSdk = 36`, `minSdk = 29` in the current source tree (the already-published `v2.1.0` APK and AAB were built with `minSdk = 30` / Android 11+; Android 10 / API 29 support will ship with the next release).
+- **Edge-to-Edge (`WindowInsets`)**: `MainActivity` registers `setOnApplyWindowInsetsListener` consuming `WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()` on API 30+ (with `getSystemWindowInset*` fallback on API 29) so content avoids status bar, navigation bar, and display cutout overlap on Android 15/16 edge-to-edge enforcement.
 - **Adaptive Resizing & Large Screens**: `MainActivity` declares `android:resizeableActivity="true"` and `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"` with **no** `android:screenOrientation="portrait"` lock, satisfying Android 16 adaptive layout expectations on foldables/tablets.
 - **R8 Shrinking & Resource Optimization**: `release` build type enables `isMinifyEnabled = true` and `isShrinkResources = true` with `app/proguard-rules.pro` keeping `MainActivity`, `CameraRescueTileService`, and enum names serialized by `DiagnosticProfileCodec` / `RescuePreferences`.
 - **App Bundle Configuration**: `bundle` block enables `language`, `density`, and `abi` splits.
@@ -96,7 +96,7 @@ keytool -genkeypair -v `
 Store a secure offline backup of this Upload Keystore. Google Play App Signing will use it to verify every `.aab` upload.
 
 ### Step 2A: Build & Verify Signed AAB Locally (`scripts/build-aab-local.ps1`)
-Configure signing via **either**:
+Ensure `JAVA_HOME` points to a **JDK 17–23** installation (required by Gradle 8.11.1; otherwise `PATH` is searched) and `ANDROID_HOME` (or `ANDROID_SDK_ROOT`, defaulting to `%LOCALAPPDATA%\Android\Sdk`) points to your Android SDK. Configure signing via **either**:
 - An ignored `keystore.properties` file in the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), **or**
 - Process environment variables: `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 
@@ -149,8 +149,8 @@ Confirm `aapt2 dump badging` prints:
 
 ## 6. Pre-Submission Technical Checklist
 
-- [x] **GitHub Pages Privacy Policy**: GitHub Pages enabled on `main` (`/docs`) serving `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`).
-- [x] **Pure-Java Compliance & Unit Suites**: `scripts/test-local.ps1` passes all 11 suites (`92/92 PASS`, including `PlayStoreCompliancePolicyTest` `11/11`).
+- [x] **GitHub Pages Landing & Privacy Policy**: GitHub Pages enabled on `main` (`/docs`) serving `https://benedetto597.github.io/camera-rescue/privacy-policy.html` (**HTTP 200**, run `46215971426`) plus a static bilingual landing page (`docs/index.html`) at the root.
+- [x] **Pure-Java Compliance & Unit Suites**: `scripts/test-local.ps1` passes all 11 suites (`93/93 PASS`, including `PlayStoreCompliancePolicyTest` `12/12` with cross-file `minSdk` contract verification).
 - [x] **Upload Keystore, 4 GitHub Secrets & Node 24 `$0`-Cost CI Workflows**: External Upload Keystore (`rescue-cam-upload`, SHA-256 `F1:8C:AE:76:E2:39:40:F5:D3:E4:2F:FE:7C:3D:5D:92:BF:A4:65:37:C9:B5:36:2F:F6:21:5F:2F:C8:C1:DB:17`), 4 GitHub Secrets verified, and `.github/workflows/release-apk.yml` (`v*`) + `.github/workflows/build-play-aab.yml` (`workflow_dispatch`) updated to Node.js 24 actions.
 - [x] **Signed Release AAB Verified (`v2.1.0`)**: `.github/workflows/build-play-aab.yml` succeeded (run `46216223703`) and `rescue-cam-play-aab` (`app-release.aab` + `mapping.txt`) was verified locally with `jarsigner -verify` (`jar verified.`) + `keytool -printcert`.
 - [x] **Play Store Listing Kit & Graphic Assets**: `docs/play-store-listing-kit.md`, `docs/play-store-assets/icon-512x512.png`, and `docs/play-store-assets/feature-graphic-1024x500.png` generated and validated (`scripts/generate-play-assets.py --validate-only`).
@@ -160,4 +160,4 @@ Confirm `aapt2 dump badging` prints:
   - Privacy Policy URL set to `https://benedetto597.github.io/camera-rescue/privacy-policy.html`.
   - Data Safety set to **No data collected** / **No data shared**.
   - App Access declared as fully functional without login credentials (using copy/matrix from `docs/play-store-listing-kit.md`).
-- [ ] **Closed Testing Track Readiness**: Upload the signed `.aab` (`v2.1.0`) to the Play Console **Closed testing** track, review the Pre-launch Report across Android 11–16 devices, confirm zero policy warnings, and start the 14-day continuous testing window.
+- [ ] **Closed Testing Track Readiness**: Upload the already-built signed `.aab` (`v2.1.0`, `minSdk = 30`) to the Play Console **Closed testing** track, review the Pre-launch Report across Android 11–16 devices, confirm zero policy warnings, and start the 14-day continuous testing window (the next release built from current source will extend support to Android 10–16 / `minSdk = 29`).

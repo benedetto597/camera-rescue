@@ -40,7 +40,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.benedetto597.rescuecam"
-        minSdk = 30
+        minSdk = 29
         targetSdk = 36
         versionCode = 7
         versionName = "2.1.0"

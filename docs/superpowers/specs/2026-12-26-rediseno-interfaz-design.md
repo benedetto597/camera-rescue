@@ -1,6 +1,6 @@
 # Rediseño de la interfaz de Rescue Cam
 
-- **Estado:** pendiente de aprobación de Edgar
+- **Estado:** aprobado por Edgar el 2026-12-26
 - **Pedido:** seguir las reglas de diseño de BSCode Gifts y la marca de BSCode Studio; que quede moderna, amigable, intuitiva y sin mucho texto.
 - **Sale en:** `v2.2.0`. Añade las tareas 4A y 4B al plan `2026-12-26-v2.2.0-codigo-abierto.md`.
 

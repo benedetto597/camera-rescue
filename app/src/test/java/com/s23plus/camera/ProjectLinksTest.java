@@ -20,9 +20,9 @@ public final class ProjectLinksTest {
     private static final String EXPECTED_PAGES_PREFIX =
             "https://benedetto597.github.io/camera-rescue/";
     private static final String EXPECTED_TARGET_ES =
-            "https://bscode-gifts.bscodehn.workers.dev/apoyar?app=rescue-cam&amp;lang=es";
+            "https://bscode.bscodehn.workers.dev/apoyar?app=rescue-cam&amp;lang=es";
     private static final String EXPECTED_TARGET_EN =
-            "https://bscode-gifts.bscodehn.workers.dev/apoyar?app=rescue-cam&amp;lang=en";
+            "https://bscode.bscodehn.workers.dev/apoyar?app=rescue-cam&amp;lang=en";
 
     public static void main(String[] args) {
         testSupportUrlConstant();

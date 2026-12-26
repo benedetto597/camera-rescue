@@ -62,7 +62,7 @@
 
 ## 4. Próximos Pasos
 
-1. **Página `/apoyar` (`bscode-gifts`): hecha.** En producción y en su `main` desde el 2026-12-26; `docs/support.html` lleva a ella.
+1. **Página de donativos: hecha.** Vive en el sitio de la marca BSCode (`https://bscode.bscodehn.workers.dev/apoyar?app=rescue-cam`, repo privado `bscode-web`) desde el 2026-12-26, y `docs/support.html` lleva a ella. La app no cambia: abre siempre `support.html`.
 2. **Lentes sin probar en otros Samsung (decisión de Edgar):** en modelos distintos del S23+ la app muestra Principal y Zoom (IDs 56 y 52) como «Funciona» sin haberlas probado, porque solo la cámara de Samsung puede abrirlas.
 3. **Clave de firma:** Edgar debe confirmar que tiene dos copias en lugares distintos; la `v2.2.0` y la `v2.2.1` se publicaron sin esa confirmación por escrito.
 4. **Releases `v2.2.0` y `v2.2.1`: hechos.** Cada APK se descargó del Release y se verificó con `scripts/verify-apk.sh`. Próximas etiquetas: subir solo la etiqueta concreta, nunca `git push --tags`.

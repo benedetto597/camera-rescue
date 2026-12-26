@@ -77,6 +77,8 @@ public final class MainActivity extends Activity implements UniversalCameraContr
     private boolean pendingApplySavedAperture = true;
     private boolean currentCameraOpenedSuccessfully = false;
     private boolean frontFallbackAttemptedForOpen = false;
+    /** Lentes que no abrieron en el visor: «Cambiar» las salta hasta volver a la app o revisar de nuevo. */
+    private final Set<String> failedViewerLensIds = new LinkedHashSet<>();
     private int lastPreviewWidth = 0;
     private int lastPreviewHeight = 0;
 
@@ -192,6 +194,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
     protected void onResume() {
         super.onResume();
         activityInForeground = true;
+        failedViewerLensIds.clear();
 
         boolean installedNow = isSamsungCameraInstalled();
         if (installedNow != samsungCameraInstalled) {
@@ -637,7 +640,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
 
         cameraScreen.renderNoLens(false);
         viewerPreferredCameraId = targetId;
-        updateCameraLensPill(targetId, candidates.size() >= 2);
+        updateCameraLensPill(targetId, nextViewerLensId(targetId) != null);
         universalCameraController.setCurrentCameraId(targetId);
         universalCameraController.start(cameraScreen.getPreview(), WindowEdgeToEdge.displayRotation(this));
     }
@@ -660,14 +663,14 @@ public final class MainActivity extends Activity implements UniversalCameraContr
 
     private void onSwitchViewerLensClicked() {
         cancelCountdown(false);
-        List<String> candidates = getViewerCandidateCameraIds();
-        if (candidates.size() < 2) {
-            return;
+        String nextId = nextViewerLensId(universalCameraController.getCurrentCameraId());
+        if (nextId != null) {
+            switchViewerToCameraIdInternal(nextId, true, true);
         }
-        String currentId = universalCameraController.getCurrentCameraId();
-        int idx = candidates.indexOf(currentId);
-        String nextId = candidates.get((idx + 1) % candidates.size());
-        switchViewerToCameraIdInternal(nextId, true, true);
+    }
+
+    private String nextViewerLensId(String currentId) {
+        return SensorSelectionState.nextLensId(getViewerCandidateCameraIds(), currentId, failedViewerLensIds);
     }
 
     private void switchViewerToCameraIdInternal(
@@ -693,8 +696,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
             frontFallbackAttemptedForOpen = false;
         }
 
-        List<String> candidates = getViewerCandidateCameraIds();
-        updateCameraLensPill(targetId, candidates.size() >= 2);
+        updateCameraLensPill(targetId, nextViewerLensId(targetId) != null);
         if (persistPreference) {
             persistViewerPreferences();
         }
@@ -959,6 +961,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
                 );
                 RescuePreferences.saveSelectedSensorIds(MainActivity.this, selectedSensorIds);
                 scanPhase = HomeState.ScanPhase.DONE;
+                failedViewerLensIds.clear();
                 saveLastScanToPreferences();
                 technicalLog.record("Revisión completa: " + healthyCount + " sanas, " + damagedCount + " dañadas");
 
@@ -1010,13 +1013,15 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         }
         try {
             DiagnosticProfileCodec.DiagnosticProfile decoded = DiagnosticProfileCodec.decode(savedJson);
-            if (decoded.discoveredSensors != null && !decoded.discoveredSensors.isEmpty()) {
+            if (!decoded.discoveredSensors.isEmpty()
+                    && DiagnosticProfileCodec.hasReliableScan(decoded.appVersion)) {
                 lastScannedSensors = HomeState.filterUsableSensors(
                         new ArrayList<>(decoded.discoveredSensors), samsungCameraInstalled);
                 Set<String> savedSelection = RescuePreferences.loadSelectedSensorIds(this);
                 selectedSensorIds = SensorSelectionState.sanitizeSelection(savedSelection, lastScannedSensors);
                 scanPhase = HomeState.ScanPhase.DONE;
             } else {
+                RescuePreferences.saveLastScanJson(this, null);
                 scanPhase = HomeState.ScanPhase.NOT_CHECKED;
             }
         } catch (RuntimeException e) {
@@ -1499,6 +1504,7 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         if (message != null && message.startsWith("Activa:")) {
             currentCameraOpenedSuccessfully = true;
             frontFallbackAttemptedForOpen = false;
+            failedViewerLensIds.remove(universalCameraController.getCurrentCameraId());
             if (pendingVideoRecordAudioMode != null) {
                 VideoRecordingState.AudioMode mode = pendingVideoRecordAudioMode;
                 pendingVideoRecordAudioMode = null;
@@ -1531,11 +1537,10 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         }
         if (cameraScreen != null) {
             cameraScreen.renderCapabilities(capabilities);
-            List<String> candidates = getViewerCandidateCameraIds();
             String pillName = !lastScannedSensors.isEmpty()
                     ? resolveLensPillName(capabilities.cameraId)
                     : (capabilities.isFrontFacing ? "Frontal" : "Trasera");
-            cameraScreen.renderLens(pillName, candidates.size() >= 2);
+            cameraScreen.renderLens(pillName, nextViewerLensId(capabilities.cameraId) != null);
         }
     }
 
@@ -1608,6 +1613,9 @@ public final class MainActivity extends Activity implements UniversalCameraContr
         String activeId = (universalCameraController != null)
                 ? universalCameraController.getCurrentCameraId()
                 : viewerPreferredCameraId;
+        if (!currentCameraOpenedSuccessfully && currentSection == BottomNavView.Section.CAMERA) {
+            failedViewerLensIds.add(activeId);
+        }
         if (!currentCameraOpenedSuccessfully
                 && !frontFallbackAttemptedForOpen
                 && currentSection == BottomNavView.Section.CAMERA

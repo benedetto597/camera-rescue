@@ -31,11 +31,11 @@ public final class DiagnosticProfileCodecTest {
     }
 
     private static void testHasReliableScan() {
-        for (String old : new String[]{null, "", "beta", "1.9.0", "2.0.0", "2.1.0", "2.1.9"}) {
-            assertTrue(!DiagnosticProfileCodec.hasReliableScan(old), "Antes de 2.2.0 la revision daba por danadas lentes sanas: " + old);
+        for (String old : new String[]{null, "", "beta", "1.9.0", "2.0.0", "2.1.0", "2.1.9", "2.2", "2.2.0"}) {
+            assertTrue(!DiagnosticProfileCodec.hasReliableScan(old), "Antes de 2.2.1 la revision se equivocaba: " + old);
         }
-        for (String fixed : new String[]{"2.2.0", "2.2.1", "2.10.0", "3.0.0"}) {
-            assertTrue(DiagnosticProfileCodec.hasReliableScan(fixed), "Desde 2.2.0 la revision es valida: " + fixed);
+        for (String fixed : new String[]{"2.2.1", "2.2.10", "2.3.0", "2.10.0", "3.0.0"}) {
+            assertTrue(DiagnosticProfileCodec.hasReliableScan(fixed), "Desde 2.2.1 la revision es valida: " + fixed);
         }
     }
 

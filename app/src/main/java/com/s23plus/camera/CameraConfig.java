@@ -14,8 +14,8 @@ public final class CameraConfig {
     /** Identidad y versión oficial de la aplicación. */
     public static final String APP_TITLE = "Rescue Cam: Sensor Recovery";
     public static final String APP_SHORT_NAME = "Rescue Cam";
-    public static final String APP_VERSION = "2.2.0";
-    public static final int APP_VERSION_CODE = 8;
+    public static final String APP_VERSION = "2.2.1";
+    public static final int APP_VERSION_CODE = 9;
     public static final String APPLICATION_ID = "io.github.benedetto597.rescuecam";
     public static final int TARGET_SDK = 36;
     public static final String PRIVACY_POLICY_URL = "https://benedetto597.github.io/camera-rescue/privacy-policy.html";

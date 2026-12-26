@@ -1237,50 +1237,40 @@ public final class MainActivity extends Activity implements UniversalCameraContr
             cameraScreen.renderGrid(viewerGridMode);
             cameraScreen.renderTimer(viewerTimerSeconds);
 
-            boolean compatibleModel =
+            boolean sameModel =
                     DiagnosticProfileCodec.isCompatibleModel(profile.deviceModel, TechnicalLog.safeDeviceModel());
+            boolean keepScan = sameModel && DiagnosticProfileCodec.hasReliableScan(profile.appVersion);
 
-            if (compatibleModel) {
-                lastScannedSensors = HomeState.filterUsableSensors(
-                        new ArrayList<>(profile.discoveredSensors), samsungCameraInstalled);
-                if (!lastScannedSensors.isEmpty()) {
-                    selectedSensorIds = SensorSelectionState.sanitizeSelection(
-                            profile.selectedSensorIds,
-                            lastScannedSensors
-                    );
-                    scanPhase = HomeState.ScanPhase.DONE;
-                    saveLastScanToPreferences();
-                } else {
-                    selectedSensorIds = new LinkedHashSet<>(profile.selectedSensorIds);
-                    scanPhase = HomeState.ScanPhase.NOT_CHECKED;
-                    RescuePreferences.saveLastScanJson(this, null);
-                }
-                RescuePreferences.saveSelectedSensorIds(this, selectedSensorIds);
-                String resolved = resolveCameraId(viewerPreferredCameraId);
-                if (resolved != null) {
-                    viewerPreferredCameraId = resolved;
-                    universalCameraController.setCurrentCameraId(resolved);
-                }
-                updateDynamicShortcutsAndQuickTile();
-                renderAll();
-                technicalLog.record("Copia restaurada (" + lastScannedSensors.size() + " sensores)");
-                notifyUser("Copia restaurada");
+            lastScannedSensors = keepScan
+                    ? HomeState.filterUsableSensors(new ArrayList<>(profile.discoveredSensors), samsungCameraInstalled)
+                    : new ArrayList<>();
+            boolean hasScan = !lastScannedSensors.isEmpty();
+            if (hasScan) {
+                selectedSensorIds = SensorSelectionState.sanitizeSelection(
+                        profile.selectedSensorIds,
+                        lastScannedSensors
+                );
+                scanPhase = HomeState.ScanPhase.DONE;
+                saveLastScanToPreferences();
             } else {
-                // Los sensores de otro modelo no son válidos como revisión de este teléfono
-                lastScannedSensors = new ArrayList<>();
                 selectedSensorIds = new LinkedHashSet<>(profile.selectedSensorIds);
-                RescuePreferences.saveSelectedSensorIds(this, selectedSensorIds);
-                RescuePreferences.saveLastScanJson(this, null);
                 scanPhase = HomeState.ScanPhase.NOT_CHECKED;
-                String resolved = resolveCameraId(viewerPreferredCameraId);
-                if (resolved != null) {
-                    viewerPreferredCameraId = resolved;
-                    universalCameraController.setCurrentCameraId(resolved);
-                }
-                updateDynamicShortcutsAndQuickTile();
-                renderAll();
-                technicalLog.record("Copia de otro modelo (" + profile.deviceModel + "): sensores descartados");
+                RescuePreferences.saveLastScanJson(this, null);
+            }
+            RescuePreferences.saveSelectedSensorIds(this, selectedSensorIds);
+            String resolved = resolveCameraId(viewerPreferredCameraId);
+            if (resolved != null) {
+                viewerPreferredCameraId = resolved;
+                universalCameraController.setCurrentCameraId(resolved);
+            }
+            updateDynamicShortcutsAndQuickTile();
+            renderAll();
+            technicalLog.record("Copia " + profile.appVersion + " de " + profile.deviceModel
+                    + " restaurada (" + lastScannedSensors.size() + " sensores)");
+            if (!sameModel) {
                 notifyUser("Esa copia es de otro teléfono. Revisa tus lentes.");
+            } else {
+                notifyUser(hasScan ? "Copia restaurada" : "Copia restaurada. Revisa tus lentes.");
             }
         } catch (IOException | RuntimeException e) {
             technicalLog.record("Error importando copia: " + e.getMessage());

@@ -241,6 +241,23 @@ public final class DiagnosticProfileCodec {
         return a.toLowerCase(Locale.ROOT).equals(b.toLowerCase(Locale.ROOT));
     }
 
+    /**
+     * Las versiones anteriores a la 2.2.0 daban por dañadas lentes sanas: su revisión no se restaura.
+     */
+    public static boolean hasReliableScan(String appVersion) {
+        if (appVersion == null) {
+            return false;
+        }
+        String[] parts = appVersion.trim().split("\\.");
+        try {
+            int major = Integer.parseInt(parts[0]);
+            int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+            return major > 2 || (major == 2 && minor >= 2);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     private static void validateProfileForEncode(DiagnosticProfile profile) {
         if (profile == null) {
             throw new ValidationException("DiagnosticProfile cannot be null");

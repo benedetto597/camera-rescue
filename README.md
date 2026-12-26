@@ -51,7 +51,7 @@ flowchart TD
     end
 
     subgraph PROBE["2. Health Probe (SensorScanner)"]
-        CANARY["Background HandlerThread<br/>openCamera() canary probe (600 ms timeout)"]
+        CANARY["Background HandlerThread<br/>openCamera() canary probe (2 s timeout)"]
         CLASS{"Classify DiscoveredSensor"}
         OK["HEALTHY<br/>Public front (1, 3) or working rear"]
         BAD["DAMAGED<br/>Error / disconnect / HAL timeout<br/>(e.g. logical 0, Ultra-Wide 2)"]
